@@ -51,7 +51,15 @@ export interface ChoiceStep extends Base {
   explain?: string
 }
 
-export type StepDef = ExplainStep | MoveStep | SequenceStep | SquaresStep | ChoiceStep
+/** Free play against a simple defender: deliver checkmate within `maxMoves` of your own moves. */
+export interface DrillStep extends Base {
+  type: 'drill'
+  maxMoves: number
+  hint?: string
+  explain?: string
+}
+
+export type StepDef = ExplainStep | MoveStep | SequenceStep | SquaresStep | ChoiceStep | DrillStep
 export type Step = StepDef & { id: string }
 export type CardStep = Exclude<Step, { type: 'explain' }>
 

@@ -54,6 +54,11 @@ describe('lesson content', () => {
               for (const m of mates) expect(s.solution.map(norm), `${at}: ${m} is mate but not accepted`).toContain(m)
             }
           }
+          if (s.type === 'drill') {
+            expect(r.chess, `${at}: position is not playable`).not.toBeNull()
+            expect(r.chess!.isGameOver(), `${at}: drill starts finished`).toBe(false)
+            expect(s.maxMoves).toBeGreaterThan(0)
+          }
           if (s.type === 'sequence') {
             expect(r.chess, `${at}: position is not playable`).not.toBeNull()
             const c2 = new Chess(r.fen)

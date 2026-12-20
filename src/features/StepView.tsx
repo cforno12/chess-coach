@@ -8,6 +8,15 @@ import { sound } from '../ui/sound'
 
 const norm = (san: string) => san.replace(/[+#?!]/g, '')
 
+/** Drill defender: grabs any piece it can, otherwise runs for the middle of the board. */
+function defend(c: Chess) {
+  const moves = c.moves({ verbose: true })
+  const value: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9 }
+  const central = (sq: string) => Math.abs(sq.charCodeAt(0) - 100.5) + Math.abs(Number(sq[1]) - 4.5)
+  const score = (m: (typeof moves)[number]) => (m.captured ? 100 * value[m.captured] : 0) - central(m.to) + Math.random() * 0.3
+  return moves.sort((a, b) => score(b) - score(a))[0]
+}
+
 interface Props {
   step: Step
   /** strict: one attempt, then the answer is revealed (quiz and review). */
@@ -34,11 +43,13 @@ export function StepView({ step, strict = false, onDone, onResult, continueLabel
   const [feedback, setFeedback] = useState<string | null>(null)
   const [hint, setHint] = useState(false)
   const [reveal, setReveal] = useState<string[]>([])
+  const [used, setUsed] = useState(0)
+  const [stuck, setStuck] = useState(false)
   const timer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
   const fen = chess ? chess.fen() : base.fen
-  const interactive = step.type === 'move' || step.type === 'sequence'
+  const interactive = step.type === 'move' || step.type === 'sequence' || step.type === 'drill'
   const orientation = step.orientation ?? (interactive ? base.turn : 'white')
 
   const finish = (ok: boolean, misses = mistakes) => {
@@ -63,8 +74,56 @@ export function StepView({ step, strict = false, onDone, onResult, continueLabel
     return m
   }
 
+  const drillFail = (msg: string) => {
+    setMistakes((m) => m + 1)
+    setFeedback(msg)
+    if (strict) return finish(false, 1)
+    sound.wrong()
+    setStuck(true)
+  }
+
+  const retryDrill = () => {
+    setChess(base.chess ? new Chess(base.fen) : null)
+    setLastMove(base.lastMove)
+    setUsed(0)
+    setStuck(false)
+    setFeedback(null)
+  }
+
+  const onDrillMove = (from: string, to: string, promotion?: Promo) => {
+    if (!chess || step.type !== 'drill' || stuck) return
+    const c = new Chess(chess.fen())
+    let m
+    try {
+      m = c.move({ from, to, promotion })
+    } catch {
+      return
+    }
+    setLastMove([m.from, m.to])
+    setChess(new Chess(c.fen()))
+    sound.move()
+    const n = used + 1
+    setUsed(n)
+    if (c.isCheckmate()) return finish(true)
+    if (c.isStalemate()) return drillFail('Stalemate! The king is not in check but has no legal move, so the game is a draw.')
+    if (n >= step.maxMoves) return drillFail(`No checkmate within ${step.maxMoves} moves.`)
+    setSeq(1) // lock the board while the defender replies
+    timer.current = window.setTimeout(() => {
+      const r = defend(c)
+      c.move(r)
+      setLastMove([r.from, r.to])
+      setChess(new Chess(c.fen()))
+      setSeq(0)
+      if (r.captured) {
+        sound.capture()
+        drillFail('The king captured your piece. Keep your pieces protected or out of its reach.')
+      } else sound.move()
+    }, 400)
+  }
+
   const onMove = (from: string, to: string, promotion?: Promo) => {
     if (!chess || status !== 'active') return
+    if (step.type === 'drill') return onDrillMove(from, to, promotion)
     if (step.type !== 'move' && step.type !== 'sequence') return
     const trial = new Chess(chess.fen())
     let san: string
@@ -140,7 +199,7 @@ export function StepView({ step, strict = false, onDone, onResult, continueLabel
   }
 
   const movable =
-    interactive && status === 'active' && chess && (step.type !== 'sequence' || seq % 2 === 0) ? base.turn : undefined
+    interactive && status === 'active' && chess && !stuck && (step.type === 'move' || seq % 2 === 0) ? base.turn : undefined
   const done = status !== 'active'
   const explain = 'explain' in step ? step.explain : undefined
   const hintText = 'hint' in step ? step.hint : undefined
@@ -169,6 +228,11 @@ export function StepView({ step, strict = false, onDone, onResult, continueLabel
             </div>
           )}
           <Rich text={step.text} />
+          {step.type === 'drill' && !done && (
+            <p className="muted" data-testid="drill-count">
+              Moves used: {used} of {step.maxMoves}
+            </p>
+          )}
           {step.type === 'squares' && !done && <p className="muted">Click squares on the board to select them.</p>}
           {step.type === 'choice' && (
             <div className="options">
@@ -200,6 +264,11 @@ export function StepView({ step, strict = false, onDone, onResult, continueLabel
           {!done && step.type === 'squares' && (
             <button className="btn primary" disabled={picked.length === 0} onClick={checkSquares}>
               Check
+            </button>
+          )}
+          {stuck && !done && (
+            <button className="btn primary" autoFocus onClick={retryDrill}>
+              Try again
             </button>
           )}
           {done && (
