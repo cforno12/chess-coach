@@ -21,3 +21,8 @@ export function isUnlocked(chapters: Chapter[], index: number, p: Progress): boo
 }
 
 export const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(3 - n)
+
+const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty']
+
+/** "Chapter one", as a printed chapter opener would set it; chapter 0 is the basics. */
+export const chapterLabel = (num: number) => (num === 0 ? 'Before chapter one' : `Chapter ${words[num] ?? num}`)

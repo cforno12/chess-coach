@@ -38,7 +38,7 @@ export function emptyProgress(): Progress {
     streak: { count: 0, best: 0, last: null },
     activity: {},
     games: { won: 0, lost: 0, drawn: 0 },
-    settings: { theme: 'dark', sound: true, unlockAll: false, coords: true },
+    settings: { theme: 'light', sound: true, unlockAll: false, coords: true },
   }
 }
 

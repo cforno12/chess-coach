@@ -10,28 +10,33 @@ import { ProgressPage } from './features/Progress'
 import { QuizPage } from './features/Quiz'
 import { dueCards, ReviewPage } from './features/Review'
 import { useProgress } from './store/progress'
+import { Icon, type IconName } from './ui/icons'
+import { SplitEmblem } from './ui/pieces'
 
 function Nav() {
   useProgress()
   const due = dueCards().length
-  const items: [string, string, string][] = [
-    ['/', 'Learn', '📖'],
-    ['/review', 'Review', '🧠'],
-    ['/openings', 'Openings', '🧭'],
-    ['/play', 'Play', '♟️'],
-    ['/progress', 'Progress', '📈'],
-    ['/glossary', 'Glossary', '🔤'],
+  const items: [string, string, IconName][] = [
+    ['/', 'Learn', 'learn'],
+    ['/review', 'Review', 'review'],
+    ['/openings', 'Openings', 'openings'],
+    ['/play', 'Play', 'play'],
+    ['/progress', 'Progress', 'progress'],
+    ['/glossary', 'Glossary', 'glossary'],
   ]
   return (
     <nav className="nav">
-      <NavLink to="/" className="brand">
-        <span className="brand-mark">♞</span> Chess Coach
+      <NavLink to="/" className="brand" aria-label="Chess Coach, home">
+        <SplitEmblem piece="knight" className="brand-mark" size={30} />
+        <span className="wordmark">
+          Chess <em>Coach</em>
+        </span>
       </NavLink>
       <div className="nav-links">
         {items.map(([to, label, icon]) => (
           <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
-            <span className="nav-icon" aria-hidden>
-              {icon}
+            <span className="nav-icon">
+              <Icon name={icon} />
             </span>
             <span className="nav-label">{label}</span>
             {to === '/review' && due > 0 && <span className="pill">{due}</span>}

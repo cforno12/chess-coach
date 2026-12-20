@@ -37,9 +37,10 @@ export function ProgressPage() {
 
   return (
     <div className="page">
+      <span className="overline">Your record</span>
       <h1>Progress</h1>
       <div className="stats">
-        <Stat label="Day streak" value={`🔥 ${currentStreak(p.streak, today)}`} sub={`Best ${p.streak.best}`} />
+        <Stat label="Day streak" value={`${currentStreak(p.streak, today)}`} sub={`Best ${p.streak.best}`} />
         <Stat label="Lessons" value={`${lessons.filter((l) => p.lessons[l.id]).length}/${lessons.length}`} />
         <Stat label="Quizzes passed" value={`${chapters.filter((c) => (p.quizzes[c.id] ?? 0) >= QUIZ_PASS).length}/${chapters.length}`} />
         <Stat label="Accuracy" value={seen ? `${Math.round((right / seen) * 100)}%` : '–'} sub={`${seen} answers`} />
@@ -85,7 +86,7 @@ export function ProgressPage() {
       <h3 className="section-title">Settings</h3>
       <div className="settings">
         <label className="check">
-          <input type="checkbox" checked={p.settings.theme === 'light'} onChange={(e) => actions.setSettings({ theme: e.target.checked ? 'light' : 'dark' })} /> Light theme
+          <input type="checkbox" checked={p.settings.theme === 'dark'} onChange={(e) => actions.setSettings({ theme: e.target.checked ? 'dark' : 'light' })} /> Dark theme
         </label>
         <label className="check">
           <input type="checkbox" checked={p.settings.sound} onChange={(e) => actions.setSettings({ sound: e.target.checked })} /> Sounds
@@ -123,7 +124,7 @@ export function ProgressPage() {
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div className="stat">
-      <span className="muted small">{label}</span>
+      <span className="overline">{label}</span>
       <strong>{value}</strong>
       {sub && <span className="muted small">{sub}</span>}
     </div>

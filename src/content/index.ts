@@ -34,4 +34,3 @@ export function nextLesson(id: string): Lesson | undefined {
   return c.lessons[c.lessons.indexOf(l) + 1]
 }
 
-export const partNames = ['The Basics', 'Part One · Beginner', 'Part Two · Intermediate'] as const

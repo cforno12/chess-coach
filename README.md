@@ -11,6 +11,10 @@ An interactive chess course that runs entirely in the browser. You learn by movi
 
 The chapter order follows the table of contents of Levy Rozman's book *How to Win at Chess*. All lesson text, positions and exercises here were written for this app. It contains no text or diagrams from the book and is not affiliated with the author or publisher.
 
+## Design
+
+The look borrows the print design of the book: cream paper, chestnut rules and headings, a tomato accent, flat two-tone piece silhouettes, framed boxes, and diagrams in warm brown with yellow highlights and amber arrows. Every illustration is drawn in code for this app; none of the book's artwork, lettering or text is used. There is a light "paper" theme (default) and a dark "espresso" one.
+
 ## Run it
 
 ```bash
@@ -47,5 +51,7 @@ Opening lines live in `src/content/openings.ts` and the glossary in `src/content
 - Board: [chessground](https://github.com/lichess-org/chessground) (GPL-3.0), the board used by lichess.org
 - Rules: [chess.js](https://github.com/jhlywa/chess.js) (BSD-2-Clause)
 - Engine: [Stockfish](https://stockfishchess.org/) via [stockfish.js](https://github.com/nmrugg/stockfish.js) (GPL-3.0)
+- Piece art and silhouettes: Colin M. L. Burnett's pieces (GPL-2.0-or-later), as bundled with chessground
+- Fonts: [League Spartan](https://github.com/theleagueof/league-spartan) and [Figtree](https://github.com/erikdkennedy/figtree) (SIL Open Font License 1.1), self-hosted via Fontsource
 
 Because it bundles chessground and Stockfish, this project is licensed under the **GNU General Public License v3.0 or later**. See `LICENSE`.

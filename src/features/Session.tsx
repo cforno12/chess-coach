@@ -37,7 +37,8 @@ export function Session({ cards, title, backTo, summary }: Props) {
         </span>
       </header>
       <h2 className="player-title">
-        {title} {from && <span className="muted">· from “{from.title}”</span>}
+        <span className="overline">{title}</span>
+        {from && <span className="muted">From “{from.title}”</span>}
       </h2>
       <StepView
         key={`${card.id}-${i}`}

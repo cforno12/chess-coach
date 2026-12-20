@@ -1,7 +1,9 @@
 import { Link, useParams } from 'react-router-dom'
 import { chapters, getChapter } from '../content'
 import { QUIZ_PASS, useProgress } from '../store/progress'
-import { isUnlocked, stars } from '../ui/util'
+import { Icon } from '../ui/icons'
+import { Silhouette, SplitEmblem } from '../ui/pieces'
+import { chapterLabel, isUnlocked, stars } from '../ui/util'
 
 export function ChapterPage() {
   const { id = '' } = useParams()
@@ -11,9 +13,14 @@ export function ChapterPage() {
   if (!isUnlocked(chapters, chapters.indexOf(c), p)) {
     return (
       <div className="page narrow center">
-        <div className="big-emoji">🔒</div>
+        <div className="status-art">
+          <SplitEmblem piece="rook" size="100%" />
+        </div>
+        <span className="overline">{chapterLabel(c.num)}</span>
         <h1>{c.title}</h1>
-        <p>Pass the previous chapter's quiz to unlock this one, or open all chapters from the Progress page.</p>
+        <p>
+          <Icon name="lock" /> Pass the previous chapter's quiz to unlock this one, or open all chapters from the Progress page.
+        </p>
         <Link className="btn primary" to="/">
           Back to chapters
         </Link>
@@ -21,40 +28,49 @@ export function ChapterPage() {
     )
   }
   const quiz = p.quizzes[c.id]
+  const passed = quiz !== undefined && quiz >= QUIZ_PASS
   const firstTodo = c.lessons.find((l) => !p.lessons[l.id])
   return (
     <div className="page narrow">
-      <Link to="/" className="muted small">
+      <Link to="/" className="back-link">
         ← All chapters
       </Link>
-      <h1>
-        {c.num ? `Chapter ${c.num}: ` : ''}
-        {c.title}
-      </h1>
-      <p className="muted">{c.blurb}</p>
-      <div className="lesson-list">
-        {c.lessons.map((l, i) => {
-          const s = p.lessons[l.id]
-          return (
-            <Link key={l.id} to={`/lesson/${l.id}`} className={`lesson-row ${l === firstTodo ? 'next' : ''}`}>
-              <span className={`lesson-idx ${s ? 'done' : ''}`}>{s ? '✓' : i + 1}</span>
-              <span className="grow">
-                <strong>{l.title}</strong>
-                <span className="muted small"> · {l.steps.length} steps</span>
-              </span>
-              <span className="stars">{s ? stars(s) : ''}</span>
-            </Link>
-          )
-        })}
-        <Link to={`/quiz/${c.id}`} className="lesson-row quiz">
-          <span className={`lesson-idx ${quiz !== undefined && quiz >= QUIZ_PASS ? 'done' : ''}`}>?</span>
-          <span className="grow">
-            <strong>Chapter quiz</strong>
-            <span className="muted small"> · {QUIZ_PASS}% to pass and unlock the next chapter</span>
-          </span>
-          <span className="muted">{quiz !== undefined ? `Best ${quiz}%` : ''}</span>
-        </Link>
-      </div>
+      <header className="opener">
+        <span className="overline">{chapterLabel(c.num)}</span>
+        <h1>{c.title}</h1>
+        <p className="lede">{c.blurb}</p>
+      </header>
+      <section className="framed">
+        <div className="frame-mark">
+          <Silhouette piece="king" />
+        </div>
+        <h2 className="frame-title">In this chapter</h2>
+        <div className="lesson-list">
+          {c.lessons.map((l, i) => {
+            const s = p.lessons[l.id]
+            return (
+              <Link key={l.id} to={`/lesson/${l.id}`} className={`lesson-row ${l === firstTodo ? 'next' : ''}`}>
+                <span className={`lesson-idx ${s ? 'done' : ''}`}>{s ? <Icon name="check" /> : i + 1}</span>
+                <span className="grow">
+                  <strong>{l.title}</strong>
+                  <span className="muted small"> · {l.steps.length} steps</span>
+                </span>
+                <span className="stars" aria-label={s ? `${s} of 3 stars` : undefined}>
+                  {s ? stars(s) : ''}
+                </span>
+              </Link>
+            )
+          })}
+        </div>
+      </section>
+      <Link to={`/quiz/${c.id}`} className="lesson-row quiz">
+        <span className={`lesson-idx ${passed ? 'done' : ''}`}>{passed ? <Icon name="check" /> : '?'}</span>
+        <span className="grow">
+          <strong>Chapter quiz</strong>
+          <span className="muted small"> · {QUIZ_PASS}% to pass and unlock the next chapter</span>
+        </span>
+        <span className="muted">{quiz !== undefined ? `Best ${quiz}%` : ''}</span>
+      </Link>
     </div>
   )
 }
