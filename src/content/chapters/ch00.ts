@@ -268,7 +268,7 @@ const chapter: ChapterDef = {
         {
           type: 'explain',
           moves: 'd4 d5 Bf4 Nc6',
-          text: 'Chess moves are written down with **notation**: a letter for the piece plus the square it goes to.\n\n**K** king, **Q** queen, **R** rook, **B** bishop, **N** knight (K is taken!). Pawn moves have no letter, just the square.\n\nThis game began **1. d4 d5 2. Bf4 Nc6**: both sides pushed a d-pawn, then White moved a bishop to f4 and Black a knight to c6.',
+          text: 'Chess moves are written down with **notation**: a letter for the piece plus the square it goes to.\n\n**K** king, **Q** queen, **R** rook, **B** bishop, **N** knight (K is taken!). Pawn moves have no letter, just the square.\n\nThis game began **1. d4 d5 2. Bf4 Nc6**: both sides pushed a d-pawn, then White moved a bishop to f4 and Black a knight to c6.\n\nA few extra symbols get added to a move:\n\n**x** capture · **+** check · **#** checkmate · **O-O** castling kingside · **O-O-O** castling queenside · **=Q** a pawn promoting to a queen',
           shapes: ['c1f4', 'b8c6'],
         },
         {
@@ -281,20 +281,20 @@ const chapter: ChapterDef = {
         {
           type: 'move',
           moves: 'e4 e5 Nf3 d6 d4 Bg4',
-          text: 'An **x** means a capture. For pawn captures, the file the pawn came from goes first.\n\nPlay **dxe5**.',
+          text: 'An **x** means a capture, so **Nxe5** is "knight takes on e5". For pawn captures, the file the pawn came from goes first.\n\nPlay **dxe5**.',
           solution: ['dxe5'],
           hint: 'The pawn on the d-file captures on e5.',
         },
         {
           type: 'choice',
-          text: 'What does **Qxd2+** mean?',
+          text: 'A **+** at the end of a move means it gives **check**. A **#** means **checkmate**.\n\nPutting the pieces together: what does **Qxd2+** mean?',
           options: ['The queen moves to d2', 'The queen captures on d2 and gives check', 'The queen captures on d2 and it is checkmate', 'A pawn on d2 becomes a queen'],
           answer: 1,
           explain: 'x is a capture, + is check. Checkmate is written with #, as in Rh8#.',
         },
         {
           type: 'choice',
-          text: 'Match the symbols: which line is correct?',
+          text: 'Castling is written with O\'s: two for the short side, three for the long side. A promotion is written with **=** and the new piece.\n\nWhich line is correct?',
           options: ['O-O is castling queenside, O-O-O is castling kingside', 'O-O is castling kingside, O-O-O is castling queenside, g8=Q is a pawn promoting to a queen', 'g8=Q means the queen moves to g8'],
           answer: 1,
         },
