@@ -4,6 +4,8 @@ import { bumpStreak, dayKey, grade, type CardState, type Streak } from './srs'
 export interface Settings {
   theme: 'dark' | 'light'
   sound: boolean
+  /** Vibration on Android; a system tick on iOS 18+ via a hidden switch. */
+  haptics: boolean
   /** Let every chapter be opened without passing the previous quiz. */
   unlockAll: boolean
   coords: boolean
@@ -38,7 +40,7 @@ export function emptyProgress(): Progress {
     streak: { count: 0, best: 0, last: null },
     activity: {},
     games: { won: 0, lost: 0, drawn: 0 },
-    settings: { theme: 'light', sound: true, unlockAll: false, coords: true },
+    settings: { theme: 'light', sound: true, haptics: true, unlockAll: false, coords: true },
   }
 }
 

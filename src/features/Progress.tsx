@@ -92,6 +92,9 @@ export function ProgressPage() {
           <input type="checkbox" checked={p.settings.sound} onChange={(e) => actions.setSettings({ sound: e.target.checked })} /> Sounds
         </label>
         <label className="check">
+          <input type="checkbox" checked={p.settings.haptics} onChange={(e) => actions.setSettings({ haptics: e.target.checked })} /> Haptic feedback
+        </label>
+        <label className="check">
           <input type="checkbox" checked={p.settings.coords} onChange={(e) => actions.setSettings({ coords: e.target.checked })} /> Board coordinates
         </label>
         <label className="check">
