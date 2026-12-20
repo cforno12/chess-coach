@@ -4,3 +4,5 @@ dist
 .DS_Store
 *.pdf
 test-results
+e2e/.answers.json
+e2e/shots

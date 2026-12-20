@@ -41,12 +41,12 @@ const chapter: ChapterDef = {
         },
         {
           type: 'explain',
-          fen: '6k1/5p1p/1b3np1/8/8/8/5PPP/3R2K1 w - - 0 1',
+          fen: '6k1/5p1p/1b3np1/8/8/5P2/6PP/3R3K w - - 0 1',
           text: 'The checklist does not always end in mate. Work through it here.\n\n**Checks**: rook to d8 is a check, but the king just steps up and nothing follows. **Captures**: there are none. So move on to **attacks**.',
         },
         {
           type: 'move',
-          fen: '6k1/5p1p/1b3np1/8/8/8/5PPP/3R2K1 w - - 0 1',
+          fen: '6k1/5p1p/1b3np1/8/8/5P2/6PP/3R3K w - - 0 1',
           text: 'Find the attacking move that wins material.',
           solution: ['Rd6'],
           hint: 'Two black pieces stand on the same rank, and neither is defended.',
@@ -116,15 +116,15 @@ const chapter: ChapterDef = {
       steps: [
         {
           type: 'explain',
-          fen: 'r2qk2r/1ppn1ppp/p7/1B6/8/2b5/PP3PPP/R2Q1RK1 w kq - 0 1',
+          fen: 'r3k2r/1ppn1ppp/p7/1B6/8/2b5/PPP2PPP/R4RK1 w kq - 0 1',
           text: 'A **zwischenzug** (German for "in-between move") is a forcing move you slip in before making the expected one.\n\nBlack has just captured a knight on c3. The obvious reply is to take the bishop back with your pawn. But your own bishop on b5 is attacked by the a6 pawn, and after the recapture Black would simply take it.',
           shapes: ['a6b5:red', 'b2c3:blue'],
         },
         {
           type: 'sequence',
-          fen: 'r2qk2r/1ppn1ppp/p7/1B6/8/2b5/PP3PPP/R2Q1RK1 w kq - 0 1',
+          fen: 'r3k2r/1ppn1ppp/p7/1B6/8/2b5/PPP2PPP/R4RK1 w kq - 0 1',
           text: 'Both captures cannot be made at once, unless one of them comes with check. Play the in-between move first, then recapture.',
-          line: ['Bxd7+', 'Qxd7', 'bxc3'],
+          line: ['Bxd7+', 'Kxd7', 'bxc3'],
           hint: 'Sell the threatened bishop for a knight, with check.',
           explain: 'The check gave Black no time to carry out the threat, and the bishop on c3 was still there to be collected afterwards. Before any automatic recapture, ask whether a forcing move could come first.',
         },

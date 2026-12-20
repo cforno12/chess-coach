@@ -53,7 +53,7 @@ const chapter: ChapterDef = {
         },
         {
           type: 'drill',
-          fen: '8/8/8/3k4/8/8/Q7/1R5K w - - 0 1',
+          fen: '8/8/8/3k4/8/8/8/QR5K w - - 0 1',
           text: 'Same ladder with a queen and a rook. Checkmate the king.',
           maxMoves: 10,
           hint: 'Careful: never leave the rook where the king can take it, and avoid stalemate.',
@@ -188,7 +188,7 @@ const chapter: ChapterDef = {
           type: 'drill',
           fen: '8/8/8/8/4k3/8/R7/4K3 w - - 0 1',
           text: 'The whole thing, from scratch. Fence the king in with the rook, follow with your king in knight opposition, check when the kings face each other, and mate on the edge.',
-          maxMoves: 32,
+          maxMoves: 40,
           hint: 'Rook cuts off a rank. King a knight\'s move away. Waiting move if needed. Check when opposed.',
           explain: 'Excellent. That is one of the most important techniques in chess.',
         },

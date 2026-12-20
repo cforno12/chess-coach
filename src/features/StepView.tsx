@@ -1,21 +1,13 @@
 import { Chess } from 'chess.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Board, type Promo } from '../board/Board'
+import { defend } from '../content/defend'
 import { resolveStep } from '../content/position'
 import type { Step } from '../content/types'
 import { Rich } from '../ui/Rich'
 import { sound } from '../ui/sound'
 
 const norm = (san: string) => san.replace(/[+#?!]/g, '')
-
-/** Drill defender: grabs any piece it can, otherwise runs for the middle of the board. */
-function defend(c: Chess) {
-  const moves = c.moves({ verbose: true })
-  const value: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9 }
-  const central = (sq: string) => Math.abs(sq.charCodeAt(0) - 100.5) + Math.abs(Number(sq[1]) - 4.5)
-  const score = (m: (typeof moves)[number]) => (m.captured ? 100 * value[m.captured] : 0) - central(m.to) + Math.random() * 0.3
-  return moves.sort((a, b) => score(b) - score(a))[0]
-}
 
 interface Props {
   step: Step
@@ -220,7 +212,7 @@ export function StepView({ step, strict = false, onDone, onResult, continueLabel
           squareClasses={squareClasses}
         />
       </div>
-      <div className="coach" data-status={status} data-testid="coach">
+      <div className="coach" data-status={status} data-testid="coach" data-step-id={step.id} data-step-type={step.type}>
         <div className="coach-text">
           {interactive && (
             <div className="to-move">

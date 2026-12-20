@@ -1,32 +1,49 @@
-# React + TypeScript + Vite
+# Chess Coach
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+An interactive chess course that runs entirely in the browser. You learn by moving pieces on a board rather than by reading.
 
-Currently, two official plugins are available:
+- **57 lessons in 16 modules**, from how the pieces move up to intermediate openings, endgames, tactics and strategy. Every lesson is a series of short steps: play the move, click the squares, pick the answer, or checkmate a king that runs away.
+- **Chapter quizzes** that unlock the next chapter at 70%.
+- **Spaced-repetition review**: every exercise you meet comes back after 1, 3, 7, 16 and 35 days.
+- **Opening trainer** with 28 lines, learned with arrows and then tested from memory.
+- **Play the computer** (Stockfish, 8 levels) with take-backs, an eval bar and a post-game list of your biggest mistakes.
+- **Progress and streaks**, saved in your browser, with export and import.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The chapter order follows the table of contents of Levy Rozman's book *How to Win at Chess*. All lesson text, positions and exercises here were written for this app. It contains no text or diagrams from the book and is not affiliated with the author or publisher.
 
-## React Compiler
+## Run it
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev        # http://localhost:5173
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Check it
+
+```bash
+npm test             # unit tests + content validator (legal positions, legal solutions, real checkmates)
+npm run check:engine # runs every puzzle and drill through Stockfish (slow, about a minute)
+npm run build && npm run e2e   # browser tests against the production build (needs Playwright + Chromium)
+```
+
+## Deploy to GitHub Pages
+
+1. Push to `main`.
+2. In the repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+3. The included workflow builds and publishes the site on every push.
+
+The build uses relative paths, so it works at `https://<user>.github.io/<repo>/` without configuration.
+
+## Adding or editing lessons
+
+Lessons are data in `src/content/chapters/`. A step is one of `explain`, `move`, `sequence`, `squares`, `choice` or `drill` (see `src/content/types.ts`). Positions are given as a FEN, or as a list of moves from the starting position. Run `npm test` after editing: it rejects illegal positions, illegal solutions, and "mate" steps that are not mate.
+
+Opening lines live in `src/content/openings.ts` and the glossary in `src/content/glossary.ts`.
+
+## Credits and licence
+
+- Board: [chessground](https://github.com/lichess-org/chessground) (GPL-3.0), the board used by lichess.org
+- Rules: [chess.js](https://github.com/jhlywa/chess.js) (BSD-2-Clause)
+- Engine: [Stockfish](https://stockfishchess.org/) via [stockfish.js](https://github.com/nmrugg/stockfish.js) (GPL-3.0)
+
+Because it bundles chessground and Stockfish, this project is licensed under the **GNU General Public License v3.0 or later**. See `LICENSE`.

@@ -28,7 +28,7 @@ const chapter: ChapterDef = {
         },
         {
           type: 'sequence',
-          fen: '5rk1/5p1p/8/8/8/8/q2Q2PP/7K w - - 0 1',
+          fen: '5rk1/5p1p/8/8/8/q7/3Q2PP/7K w - - 0 1',
           text: 'You are a rook down and losing. But Black\'s king has lost its pawn cover. Save the game with perpetual check: check on g5, then on f6, then g5 again.',
           line: ['Qg5+', 'Kh8', 'Qf6+', 'Kg8', 'Qg5+'],
           hint: 'Qg5+, Qf6+, Qg5+.',

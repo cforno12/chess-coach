@@ -7,7 +7,11 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run",
+    "validate": "vitest run src/content",
+    "check:engine": "vitest run --config vitest.engine.config.ts",
+    "e2e": "vitest run --config vitest.engine.config.ts scripts/dump-answers.test.ts && node e2e/run.cjs"
   },
   "dependencies": {
     "chess.js": "^1.4.0",
@@ -26,5 +30,6 @@
     "typescript": "~7.0.2",
     "vite": "^8.4.3",
     "vitest": "^5.1.2"
-  }
+  },
+  "license": "GPL-3.0-or-later"
 }
