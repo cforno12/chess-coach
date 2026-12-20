@@ -1,0 +1,131 @@
+import type { ChapterDef } from '../types'
+
+const chapter: ChapterDef = {
+  id: 'ch12',
+  num: 12,
+  part: 2,
+  title: 'Gambits',
+  blurb: 'Sacrificing material in the opening for development and attack: gambits for White, gambits for Black, and their traps.',
+  lessons: [
+    {
+      id: 'ch12-white',
+      title: 'Gambits for White',
+      steps: [
+        {
+          type: 'explain',
+          moves: 'e4 e5 f4',
+          text: 'A **gambit** is an opening where you deliberately give up material, usually a pawn, to get something else: faster development, the centre, open lines, an attack.\n\nMost gambits do not win on the spot. They give you a lead in activity, and they are worth knowing even if you never play them, so that you do not fall into their traps.\n\nThis is the most famous of all, the **King\'s Gambit**: 1. e4 e5 2. f4.',
+        },
+        {
+          type: 'sequence',
+          moves: 'e4 e5',
+          text: 'Play the King\'s Gambit. When Black takes the pawn, develop your knight to f3, which also stops the black queen from checking on h4. Then take the centre.',
+          line: ['f4', 'exf4', 'Nf3', 'd6', 'd4'],
+          hint: 'f4, Nf3, d4.',
+          explain: 'For one pawn you have removed Black\'s centre pawn, built your own centre, and opened the f-file for your rook once you castle. Your bishop will win the f4 pawn back.',
+        },
+        {
+          type: 'sequence',
+          moves: 'e4 e5',
+          text: 'The **Danish Gambit** gives up two pawns. Play d4, then c3 when Black captures, then bishop c4, and finally recapture on b2 with your bishop.',
+          line: ['d4', 'exd4', 'c3', 'dxc3', 'Bc4', 'cxb2', 'Bxb2'],
+          hint: 'd4, c3, Bc4, Bxb2.',
+          explain: 'Two pawns down, but look at the bishops raking across the board toward Black\'s king while Black has not developed a single piece.',
+          shapes: ['c4f7:red', 'b2g7:red'],
+        },
+        {
+          type: 'sequence',
+          moves: 'e4 c5',
+          text: 'The same idea against the Sicilian is the **Smith-Morra Gambit**: d4, then c3, and recapture on c3 with the knight.',
+          line: ['d4', 'cxd4', 'c3', 'dxc3', 'Nxc3'],
+          hint: 'd4, c3, Nxc3.',
+          explain: 'One pawn for a lead in development, open c- and d-files for your rooks, and more space.',
+        },
+        {
+          type: 'choice',
+          moves: 'd4 d5 c4',
+          text: 'Is the Queen\'s Gambit a "real" gambit?',
+          options: ['Yes, White loses a pawn for good', 'Only in name: if Black takes, White gets the centre and wins the pawn back easily'],
+          answer: 1,
+          explain: 'It is one of the soundest openings there is, whether Black accepts or declines.',
+        },
+        {
+          type: 'choice',
+          text: 'What is the risk for the player offering a gambit?',
+          options: ['None', 'If the tricks do not work and the attack fizzles out, you are simply down material'],
+          answer: 1,
+          explain: 'High risk, high reward. Treat gambits as something to sprinkle in, not the foundation of everything you play.',
+        },
+        {
+          type: 'choice',
+          text: 'Which first move for White leads to the great majority of gambits?',
+          options: ['1. e4', '1. d4', '1. c4'],
+          answer: 0,
+        },
+      ],
+    },
+    {
+      id: 'ch12-black',
+      title: 'Gambits for Black',
+      steps: [
+        {
+          type: 'explain',
+          moves: 'e4 e5 Nf3 Nc6 Bc4 Nd4',
+          orientation: 'black',
+          text: 'Gambits with Black are riskier still. You are already a move behind, so giving up material on top of that has to pay off quickly. Most Black gambits are really **traps**: if White knows the answer, Black is just worse.\n\nThis is the **Blackburne Shilling Gambit**. Black moves the knight a second time and leaves the e5 pawn hanging as bait.',
+          shapes: ['f3e5:red'],
+        },
+        {
+          type: 'sequence',
+          moves: 'e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5',
+          text: 'White grabbed the pawn. Spring the trap as Black: queen to g5, attacking the knight and the g2 pawn. Then take on g2, take on e4 with check, and finish with the knight.',
+          line: ['Qg5', 'Nxf7', 'Qxg2', 'Rf1', 'Qxe4+', 'Be2', 'Nf3#'],
+          mate: true,
+          hint: 'Qg5, Qxg2, Qxe4+, Nf3#.',
+          explain: 'A smothered mate in the opening. The bishop on e2 is pinned by your queen, so it cannot capture the knight.',
+        },
+        {
+          type: 'choice',
+          moves: 'e4 e5 Nf3 Nc6 Bc4 Nd4',
+          text: 'You are White and you know the trap. What should you do instead of taking on e5?',
+          options: ['Take on e5 anyway', 'Capture the knight on d4, or simply castle or play c3, and enjoy a better position'],
+          answer: 1,
+          explain: 'The knight move was a bluff. Declining the bait leaves Black with a misplaced knight and nothing to show for it.',
+        },
+        {
+          type: 'sequence',
+          moves: 'd4',
+          text: 'The **Englund Gambit** against 1. d4. Play e5, and after White takes, knight c6. When White defends the pawn with the knight, add pressure with queen e7. When the bishop defends, give the check on b4 and grab the b2 pawn.',
+          line: ['e5', 'dxe5', 'Nc6', 'Nf3', 'Qe7', 'Bf4', 'Qb4+', 'Bd2', 'Qxb2'],
+          hint: 'e5, Nc6, Qe7, Qb4+, Qxb2.',
+          explain: 'The queen now attacks the rook in the corner. If White finds knight to c3, Black is in trouble. But many players reach for the bishop.',
+        },
+        {
+          type: 'sequence',
+          moves: 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3',
+          text: 'White blundered with bishop c3. Pin that bishop to the king, then take it when the queen defends, and deliver mate.',
+          line: ['Bb4', 'Qd2', 'Bxc3', 'Qxc3', 'Qc1#'],
+          mate: true,
+          hint: 'Bb4, Bxc3, Qc1#.',
+          explain: 'Mate in eight moves. Remember it from both sides: as White, the answer on move six was knight to c3.',
+        },
+        {
+          type: 'choice',
+          text: 'What is the honest verdict on trap gambits like these two?',
+          options: ['They are the best way to play with Black', 'They score quick wins against unprepared opponents but leave you worse against anyone who knows the reply'],
+          answer: 1,
+          explain: 'Sounder gambits exist, such as the Danish or King\'s Gambit for White. Know the cheap tricks so they never catch you, and use them sparingly.',
+        },
+        {
+          type: 'choice',
+          text: 'A gambit is accepted when…',
+          options: ['the opponent captures the offered material', 'the opponent resigns', 'the player offering it castles'],
+          answer: 0,
+          explain: 'And declined when they leave it alone. Either way, keep developing and controlling the centre.',
+        },
+      ],
+    },
+  ],
+}
+
+export default chapter
