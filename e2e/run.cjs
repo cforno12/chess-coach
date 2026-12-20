@@ -329,6 +329,29 @@ async function main() {
     await phone.close()
   })
 
+  await test('lesson text: hovering a square or move lights it up on the board', async () => {
+    const hoverArrows = page.locator('cg-container svg line[stroke="#00aae6"]')
+    const tinted = page.locator('cg-board square.hover')
+    await completeLesson('ch2-principles', { stopAt: 2 }) // the golden-moves explanation
+    await coach.locator('.coord', { hasText: /^Nf3$/ }).hover()
+    await page.waitForSelector('cg-board square.hover')
+    await shot('15-hover-notation')
+    await page.mouse.move(5, 5)
+    await page.waitForFunction(() => !document.querySelector('cg-board square.hover'))
+
+    await go('/lesson/ch2-e4')
+    await page.waitForSelector('cg-board piece')
+    await coach.locator('.coord', { hasText: /^e4$/ }).hover()
+    await hoverArrows.first().waitFor({ state: 'attached' }) // a straight line has no width, so it never counts as visible
+    assert((await tinted.count()) === 0, 'a move should draw an arrow, not tint a square')
+
+    // Coordinate drills must not give the answer away until they are answered.
+    await completeLesson('basics-board', { stopAt: 2 })
+    assert((await coach.locator('.coord').count()) === 0, 'notation should be plain text while the step is unanswered')
+    await answer()
+    assert((await coach.locator('.coord').count()) > 0, 'notation should be hoverable once answered')
+  })
+
   await test('no console errors or failed requests', async () => {
     assert(errors.length === 0, errors.slice(0, 5).join(' | '))
   })

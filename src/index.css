@@ -127,6 +127,9 @@ main { min-height: calc(100dvh - 56px); }
 .coach-actions { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--border); }
 .coach-actions.wrap { flex-wrap: wrap; align-items: center; }
 .to-move { font-weight: 600; margin-bottom: 8px; }
+/* squares and moves in coach text that light up on the board */
+.coord { text-decoration: underline dotted color-mix(in srgb, var(--accent) 80%, transparent); text-decoration-thickness: 2px; text-underline-offset: 3px; border-radius: 4px; cursor: pointer; outline: none; }
+.coord:hover, .coord:focus-visible { background: color-mix(in srgb, #00aae6 24%, transparent); text-decoration-color: #00aae6; }
 .note { border-radius: 10px; padding: 10px 12px; margin: 10px 0; border-left: 4px solid var(--border); background: var(--panel-2); }
 .note p:last-child { margin-bottom: 0; }
 .note.good { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, var(--panel)); }

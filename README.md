@@ -38,6 +38,8 @@ The build uses relative paths, so it works at `https://<user>.github.io/<repo>/`
 
 Lessons are data in `src/content/chapters/`. A step is one of `explain`, `move`, `sequence`, `squares`, `choice` or `drill` (see `src/content/types.ts`). Positions are given as a FEN, or as a list of moves from the starting position. Run `npm test` after editing: it rejects illegal positions, illegal solutions, and "mate" steps that are not mate.
 
+Squares and moves in lesson text light up on the board when hovered, once a step is answered (explanations always). Write squares as `e4`, moves as `Nf3`, `cxd4` or `O-O`, and lines as `1. e4 e5 2. Nf3` or `1...c5`. Bare coordinates mean squares; inside a numbered line they are pawn moves. Numbered lines from move 1 must be legal, which `npm test` checks.
+
 Opening lines live in `src/content/openings.ts` and the glossary in `src/content/glossary.ts`.
 
 ## Credits and licence

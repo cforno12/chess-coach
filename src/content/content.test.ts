@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { chapters, lessons } from './index'
 import { openings } from './openings'
 import { resolveStep } from './position'
+import { tokenize, type Token } from '../ui/notation'
 
 const SQ = /^[a-h][1-8]$/
 const norm = (s: string) => s.replace(/[+#?!]/g, '')
@@ -32,6 +33,16 @@ describe('lesson content', () => {
           }
           for (const m of s.marks ?? []) expect(SQ.test(m), `${at}: bad mark ${m}`).toBe(true)
 
+          // Numbered lines in the text ("1. e4 e5 2. Nf3") light up on the board, so they must be legal.
+          for (const prose of [s.text, 'explain' in s ? s.explain : undefined]) {
+            for (const tok of tokenize(prose ?? '').filter((p): p is Token => typeof p !== 'string' && !!p.line)) {
+              const c = new Chess()
+              for (const san of tok.line!) {
+                expect(c.moves().map(norm), `${at}: "${tok.line!.join(' ')}" is not a legal line`).toContain(norm(san))
+                c.move(san)
+              }
+            }
+          }
           if (s.type === 'squares') {
             expect(s.answer.length, `${at}: empty answer`).toBeGreaterThan(0)
             for (const a of s.answer) expect(SQ.test(a), `${at}: bad square ${a}`).toBe(true)
