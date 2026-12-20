@@ -35,28 +35,28 @@ function resultOf(chess: Chess, me: Color): { text: string; outcome: 'won' | 'lo
 
 export function PlayPage() {
   const engine = useRef<Engine | null>(null)
-  const game = useRef(new Chess())
+  // chess.js mutates in place, so moves re-render through `force` and a new game swaps in a new instance.
+  const [game, setGame] = useState(() => new Chess())
   const [, force] = useState(0)
   const [me, setMe] = useState<Color>('white')
   const [levelIdx, setLevelIdx] = useState(1)
   const [plies, setPlies] = useState<Ply[]>([])
   const [started, setStarted] = useState(false)
-  const [thinking, setThinking] = useState(false)
   const [over, setOver] = useState<string | null>(null)
   const [showEval, setShowEval] = useState(false)
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null)
   const [blunders, setBlunders] = useState<Blunder[] | null>(null)
   const [analysing, setAnalysing] = useState<number | null>(null)
   const [viewing, setViewing] = useState<Blunder | null>(null)
-  const gameId = useRef(0)
 
   useEffect(() => {
     engine.current = new Engine()
     return () => engine.current?.dispose()
   }, [])
 
-  const chess = game.current
+  const chess = game
   const turn: Color = chess.turn() === 'w' ? 'white' : 'black'
+  const thinking = started && !over && turn !== me
   const level = LEVELS[levelIdx]
 
   const record = (m: { san: string; from: string; to: string; promotion?: string; captured?: string }, fenBefore: string, by: Color) => {
@@ -74,9 +74,9 @@ export function PlayPage() {
 
   // Computer's turn
   useEffect(() => {
-    if (!started || over || turn === me || thinking) return
-    const id = gameId.current
-    setThinking(true)
+    if (!thinking) return
+    // A new game, resignation or the computer's own move ends this run; a stale reply is dropped.
+    let live = true
     const fen = chess.fen()
     const legal = chess.moves({ verbose: true })
     const pick = async () => {
@@ -87,13 +87,15 @@ export function PlayPage() {
     }
     const wait = new Promise((r) => setTimeout(r, 350))
     Promise.all([pick(), wait]).then(([mv]) => {
-      if (id !== gameId.current) return
+      if (!live) return
       const m = chess.move({ from: mv.from, to: mv.to, promotion: mv.promotion })
-      setThinking(false)
       record(m, fen, turn)
     })
+    return () => {
+      live = false
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [started, over, turn, me, thinking])
+  }, [thinking, turn, game])
 
   // Eval bar
   const fenNow = chess.fen()
@@ -118,12 +120,10 @@ export function PlayPage() {
   }
 
   const newGame = (color: Color = me) => {
-    gameId.current++
-    game.current = new Chess()
+    setGame(new Chess())
     setMe(color)
     setPlies([])
     setOver(null)
-    setThinking(false)
     setBlunders(null)
     setViewing(null)
     setEvaluation(null)
