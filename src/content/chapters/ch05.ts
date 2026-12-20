@@ -119,9 +119,9 @@ const chapter: ChapterDef = {
         {
           type: 'squares',
           fen: '5rk1/5ppp/8/6NQ/8/8/5PPP/6K1 w - - 0 1',
-          text: 'Seeing mates starts with seeing what your pieces attack together. Click the square that both the white queen and the white knight attack.',
-          answer: ['h7'],
-          explain: 'f7 is attacked by both too, in a sense, but it is the queen\'s diagonal and the knight\'s jump that meet on h7 right beside the king. Two attackers on a square next to the king is a mating signal.',
+          text: 'Seeing mates starts with seeing what your pieces attack together. Click the two black pawns that both the white queen and the white knight attack.',
+          answer: ['h7', 'f7'],
+          explain: 'Both are hit twice, but h7 is defended only by the king, so the queen can land there with the knight\'s protection. Two attackers on a square next to the king is a mating signal.',
         },
         {
           type: 'choice',
