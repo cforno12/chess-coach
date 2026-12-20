@@ -1,3 +1,5 @@
+/* The board as the diagrams in a printed chess book draw it: warm cream and brown squares, square corners,
+   yellow for the squares being talked about, amber arrows, red for danger. */
 .board-wrap {
   position: relative;
   width: 100%;
@@ -10,20 +12,56 @@
   height: 100%;
 }
 .cg-wrap {
-  border-radius: 6px;
-  box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
+  border-radius: 0;
+  box-shadow: 0 0 0 1px var(--board-frame), 7px 7px 0 var(--board-shadow);
 }
 cg-board {
-  border-radius: 6px;
+  border-radius: 0;
+  background-color: #fde9ce;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%23a46752' d='M1 0h1v1h-1zM3 0h1v1h-1zM5 0h1v1h-1zM7 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM7 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM7 6h1v1h-1zM0 7h1v1h-1zM2 7h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1z'/%3E%3C/svg%3E");
 }
+
+/* coordinates: small, inside the edge squares, in the colour of the other square */
+.cg-wrap coords {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(8px, 1.5vmin, 11px);
+  opacity: 1;
+}
+/* ranks run down the left edge (a-file for White, h-file for Black); files along the bottom */
+.orientation-white .ranks :nth-child(even),
+.orientation-white .files :nth-child(even),
+.orientation-black .ranks :nth-child(odd),
+.orientation-black .files :nth-child(odd),
+coords.squares:nth-of-type(odd) :nth-child(even),
+coords.squares:nth-of-type(even) :nth-child(odd) {
+  color: #8f5440;
+}
+.orientation-white .ranks :nth-child(odd),
+.orientation-white .files :nth-child(odd),
+.orientation-black .ranks :nth-child(even),
+.orientation-black .files :nth-child(even),
+coords.squares:nth-of-type(odd) :nth-child(odd),
+coords.squares:nth-of-type(even) :nth-child(even) {
+  color: #fde9ce;
+}
+
+/* interaction */
+cg-board square.last-move { background-color: rgb(253 203 44 / 0.42); }
+cg-board square.selected { background-color: rgb(226 157 62 / 0.6); }
+cg-board square.move-dest { background: radial-gradient(rgb(123 48 29 / 0.5) 21%, rgb(123 48 29 / 0) 22%); }
+cg-board square.oc.move-dest { background: radial-gradient(transparent 0%, transparent 79%, rgb(123 48 29 / 0.45) 80%); }
+cg-board square.move-dest:hover { background: rgb(123 48 29 / 0.25); }
+cg-board square.check { background: radial-gradient(ellipse at center, rgb(229 52 34) 0%, rgb(229 52 34 / 0.9) 30%, rgb(229 52 34 / 0) 85%); }
+
 /* custom square tints */
-cg-board square.mark { background: rgb(255 204 0 / 0.45); }
-cg-board square.picked { background: rgb(80 160 255 / 0.6); }
-cg-board square.right { background: rgb(60 190 90 / 0.65); }
-cg-board square.wrong { background: rgb(225 70 60 / 0.65); }
-cg-board square.missed { background: rgb(60 190 90 / 0.3); outline: 3px dashed rgb(60 190 90 / 0.9); outline-offset: -3px; }
+cg-board square.mark { background: rgb(253 203 44 / 0.7); }
+cg-board square.picked { background: rgb(47 95 143 / 0.55); }
+cg-board square.right { background: rgb(91 127 43 / 0.72); }
+cg-board square.wrong { background: rgb(229 52 34 / 0.72); }
+cg-board square.missed { background: rgb(91 127 43 / 0.3); outline: 3px dashed rgb(91 127 43 / 0.95); outline-offset: -3px; }
 /* the square or move the learner is pointing at in the coach text */
-cg-board square.hover { background: rgb(0 170 230 / 0.35); box-shadow: inset 0 0 0 4px rgb(0 170 230 / 0.95); }
+cg-board square.hover { background: rgb(253 203 44 / 0.62); box-shadow: inset 0 0 0 4px rgb(63 10 6 / 0.8); }
 
 .promo-backdrop {
   position: absolute;
@@ -31,26 +69,25 @@ cg-board square.hover { background: rgb(0 170 230 / 0.35); box-shadow: inset 0 0
   z-index: 20;
   display: grid;
   place-items: center;
-  background: rgb(0 0 0 / 0.45);
-  border-radius: 6px;
+  background: rgb(42 18 11 / 0.5);
 }
 .promo {
   display: flex;
   gap: 8px;
   padding: 10px;
   background: var(--panel);
-  border-radius: 10px;
-  box-shadow: 0 8px 30px rgb(0 0 0 / 0.5);
+  border: 1px solid var(--rule);
+  box-shadow: 6px 6px 0 var(--shadow);
 }
 .promo-btn {
   width: 64px;
   height: 64px;
   padding: 0;
-  border-radius: 8px;
-  background: #b58863;
+  background: #a46752;
   border: 2px solid transparent;
   cursor: pointer;
 }
+.promo-btn:nth-child(even) { background: #fde9ce; }
 .promo-btn:hover { border-color: var(--accent); }
 .promo-glyph { font-size: 44px; line-height: 60px; }
 .promo-glyph.white { color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000; }

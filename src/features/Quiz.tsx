@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { chapterCards, chapters, getChapter, lessonOfCard } from '../content'
 import { actions, QUIZ_PASS } from '../store/progress'
+import { Seal, SplitEmblem } from '../ui/pieces'
 import { shuffle } from '../ui/util'
 import { Session } from './Session'
 
@@ -43,7 +44,13 @@ function QuizResult(p: { score: number; passed: boolean; correct: number; total:
   const weak = [...new Set(p.missed)].filter(Boolean)
   return (
     <div className="page narrow center" data-testid="quiz-result">
-      <div className="big-emoji">{p.passed ? '🎉' : '💪'}</div>
+      <div className="status-art">
+        <SplitEmblem piece={p.passed ? 'queen' : 'pawn'} size="100%" />
+        <Seal label={p.passed ? 'Passed' : 'Not yet'}>
+          <span>{p.passed ? 'Passed' : 'Not yet'}</span>
+        </Seal>
+      </div>
+      <span className="overline">Chapter quiz</span>
       <h1>{p.score}%</h1>
       <p>
         {p.correct} of {p.total} correct. {p.passed ? 'Quiz passed!' : `You need ${QUIZ_PASS}% to pass.`}

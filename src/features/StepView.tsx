@@ -6,7 +6,9 @@ import { resolveStep } from '../content/position'
 import type { Step } from '../content/types'
 import { norm, resolve, type Token } from '../ui/notation'
 import { Notation, Rich } from '../ui/Rich'
+import { Icon } from '../ui/icons'
 import { NotationContext } from '../ui/notationContext'
+import { Silhouette } from '../ui/pieces'
 import { sound } from '../ui/sound'
 
 interface Props {
@@ -246,13 +248,23 @@ export function StepView({ step, strict = false, onDone, onResult, continueLabel
                   const cls = done && i === step.answer ? 'right' : wrongOptions.includes(i) ? 'wrong' : ''
                   return (
                     <button key={i} className={`option ${cls}`} disabled={done || wrongOptions.includes(i)} onClick={() => choose(i)}>
-                      {o}
+                      <span className="opt-key" aria-hidden>
+                        {'ABCDEFGH'[i]}
+                      </span>
+                      <span>{o}</span>
                     </button>
                   )
                 })}
               </div>
             )}
-            {hint && hintText && !done && <div className="note hint">Hint: {hintText}</div>}
+            {hint && hintText && !done && (
+              <div className="note hint">
+                <span className="note-label">
+                  <Silhouette piece="king" /> Hint
+                </span>
+                {hintText}
+              </div>
+            )}
             {feedback && (
               <div className={`note ${done && status === 'solved' ? 'good' : 'bad'}`}>
                 <Notation text={feedback} />
@@ -260,7 +272,10 @@ export function StepView({ step, strict = false, onDone, onResult, continueLabel
             )}
             {done && step.type !== 'explain' && (
               <div className={`note ${status === 'solved' ? 'good' : 'bad'}`} data-testid="result">
-                <strong>{status === 'solved' ? (mistakes === 0 ? 'Correct!' : 'Got it.') : 'Missed.'}</strong>
+                <strong className="note-label">
+                  <Icon name={status === 'solved' ? 'check' : 'cross'} />
+                  {status === 'solved' ? (mistakes === 0 ? 'Correct!' : 'Got it.') : 'Missed.'}
+                </strong>
                 {explain && <Rich text={explain} />}
               </div>
             )}

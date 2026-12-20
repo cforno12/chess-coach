@@ -13,6 +13,7 @@ export function OpeningsPage() {
   const groups = [...new Set(openings.map((o) => o.group))]
   return (
     <div className="page">
+      <span className="overline">{openings.length} lines for White and Black</span>
       <h1>Opening trainer</h1>
       <p className="muted">
         Learn a line with arrows, then play it from memory. The computer answers with the book moves. Lines you know come
@@ -156,7 +157,7 @@ function Trainer({ id }: { id: string }) {
           <div className="coach-text">
             <h2>{line.name}</h2>
             <p className="muted">
-              You play {line.side}. {mode === 'learn' ? 'Follow the green arrows.' : 'From memory, no arrows.'}
+              You play {line.side}. {mode === 'learn' ? 'Follow the arrows.' : 'From memory, no arrows.'}
             </p>
             <p>{line.idea}</p>
             <p className="san-line">

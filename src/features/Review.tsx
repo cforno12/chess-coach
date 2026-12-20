@@ -4,6 +4,7 @@ import { getCard } from '../content'
 import type { CardStep } from '../content/types'
 import { getProgress, useProgress } from '../store/progress'
 import { dayKey, isDue } from '../store/srs'
+import { SplitEmblem } from '../ui/pieces'
 import { shuffle } from '../ui/util'
 import { Session } from './Session'
 
@@ -35,7 +36,9 @@ export function ReviewPage() {
         backTo="/"
         summary={(correct, n) => (
           <div className="page narrow center" data-testid="review-result">
-            <div className="big-emoji">🧠</div>
+            <div className="status-art">
+              <SplitEmblem piece="rook" size="100%" />
+            </div>
             <h1>
               {correct}/{n} remembered
             </h1>
@@ -58,7 +61,10 @@ export function ReviewPage() {
 
   return (
     <div className="page narrow center">
-      <div className="big-emoji">🧠</div>
+      <div className="status-art">
+        <SplitEmblem piece="rook" size="100%" />
+      </div>
+      <span className="overline">Spaced repetition</span>
       <h1>Review</h1>
       <p>
         Every exercise you meet in a lesson comes back here on a growing schedule (1, 3, 7, 16, then 35 days), so what

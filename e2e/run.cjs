@@ -300,14 +300,14 @@ async function main() {
     await page.waitForFunction(() => document.querySelectorAll('[data-testid=movelist] li').length >= 1, null, { timeout: 20000 })
   })
 
-  await test('progress page, light theme and glossary search', async () => {
+  await test('progress page, dark theme and glossary search', async () => {
     await go('/progress')
     await page.waitForSelector('.stats')
     await shot('11-progress')
-    await page.getByLabel('Light theme').check()
-    assert((await page.evaluate(() => document.documentElement.dataset.theme)) === 'light', 'theme should switch')
-    await shot('12-progress-light')
-    await page.getByLabel('Light theme').uncheck()
+    await page.getByLabel('Dark theme').check()
+    assert((await page.evaluate(() => document.documentElement.dataset.theme)) === 'dark', 'theme should switch')
+    await shot('12-progress-dark')
+    await page.getByLabel('Dark theme').uncheck()
     await go('/glossary')
     await page.getByLabel('Search glossary').fill('zugzwang')
     assert((await page.locator('.glossary dt').count()) >= 1, 'glossary search should find zugzwang')
@@ -330,7 +330,7 @@ async function main() {
   })
 
   await test('lesson text: hovering a square or move lights it up on the board', async () => {
-    const hoverArrows = page.locator('cg-container svg line[stroke="#00aae6"]')
+    const hoverArrows = page.locator('cg-container svg line[stroke="#3f0a06"]')
     const tinted = page.locator('cg-board square.hover')
     await completeLesson('ch2-principles', { stopAt: 2 }) // the golden-moves explanation
     await coach.locator('.coord', { hasText: /^Nf3$/ }).hover()

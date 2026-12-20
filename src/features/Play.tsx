@@ -4,6 +4,7 @@ import { Board, type Promo } from '../board/Board'
 import { Engine, LEVELS, type Evaluation } from '../engine/stockfish'
 import { actions } from '../store/progress'
 import { sound } from '../ui/sound'
+import { SplitEmblem } from '../ui/pieces'
 
 type Color = 'white' | 'black'
 interface Ply {
@@ -192,7 +193,10 @@ export function PlayPage() {
   if (!started) {
     return (
       <div className="page narrow center">
-        <div className="big-emoji">♟️</div>
+        <div className="status-art">
+          <SplitEmblem piece="knight" size="100%" />
+        </div>
+        <span className="overline">Practice games</span>
         <h1>Play the computer</h1>
         <p className="muted">Put the lessons into practice. Pick a strength you can beat about half the time.</p>
         <div className="level-grid">
@@ -267,7 +271,7 @@ export function PlayPage() {
                     <span className="muted">(−{(b.loss / 100).toFixed(1)})</span>
                   </button>
                 ))}
-                {viewing && <p className="muted small">Red arrow: your move. Green arrow: the better move.</p>}
+                {viewing && <p className="muted small">Red arrow: your move. Amber arrow: the better move.</p>}
               </div>
             )}
           </div>

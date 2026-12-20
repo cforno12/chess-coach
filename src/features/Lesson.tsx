@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getChapter, getLesson, nextLesson } from '../content'
 import { actions } from '../store/progress'
 import { sound } from '../ui/sound'
-import { stars } from '../ui/util'
+import { Seal, SplitEmblem } from '../ui/pieces'
+import { chapterLabel, stars } from '../ui/util'
 import { StepView } from './StepView'
 
 export function LessonPage() {
@@ -26,9 +27,17 @@ function LessonPlayer({ id }: { id: string }) {
     const next = nextLesson(id)
     return (
       <div className="page narrow center">
-        <div className="big-emoji">🏆</div>
+        <div className="status-art">
+          <SplitEmblem piece="king" size="100%" />
+          <Seal label={`${finished} of 3 stars`}>
+            <strong>{finished}/3</strong>
+            <span>stars</span>
+          </Seal>
+        </div>
         <h1>Lesson complete</h1>
-        <p className="stars big">{stars(finished)}</p>
+        <p className="stars big" aria-hidden>
+          {stars(finished)}
+        </p>
         <p className="muted">
           {lesson.title} · {missed === 0 ? 'No mistakes!' : `${missed} exercise${missed > 1 ? 's' : ''} needed a retry`}
         </p>
@@ -73,7 +82,8 @@ function LessonPlayer({ id }: { id: string }) {
         </span>
       </header>
       <h2 className="player-title">
-        <span className="muted">{chapter.num ? `Chapter ${chapter.num}` : 'Basics'} ·</span> {lesson.title}
+        <span className="overline">{chapterLabel(chapter.num)}</span>
+        {lesson.title}
       </h2>
       <StepView
         key={step.id}

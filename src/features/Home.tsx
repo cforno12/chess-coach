@@ -1,10 +1,35 @@
 import { Link } from 'react-router-dom'
-import { chapters, lessons, partNames } from '../content'
+import { chapters, lessons } from '../content'
 import { openings } from '../content/openings'
 import { QUIZ_PASS, useProgress } from '../store/progress'
 import { currentStreak, dayKey, isDue } from '../store/srs'
-import { chapterDone, isUnlocked } from '../ui/util'
+import { Icon } from '../ui/icons'
+import { PieceLineup, Seal, Silhouette, SplitEmblem, type PieceName } from '../ui/pieces'
+import { chapterDone, chapterLabel, isUnlocked } from '../ui/util'
 import { dueCards } from './Review'
+
+/** Each part opens with a two-tone band, the way the parts of a book open with a full-page plate. */
+const parts: { label: string; level: string; sub: string; piece: PieceName }[] = [
+  { label: 'The Basics', level: 'Start here', sub: 'The board, the pieces, the rules', piece: 'pawn' },
+  { label: 'Part One', level: '0–800 Elo', sub: 'Beginner', piece: 'knight' },
+  { label: 'Part Two', level: '800–1200 Elo', sub: 'Intermediate', piece: 'king' },
+]
+
+function PartBanner({ part }: { part: number }) {
+  const p = parts[part]
+  return (
+    <header className="part-banner">
+      <div className="pb-dark">
+        <h2 className="pb-label">{p.label}</h2>
+      </div>
+      <div className="pb-light">
+        <span className="pb-elo">{p.level}</span>
+        <span className="pb-sub">{p.sub}</span>
+      </div>
+      <SplitEmblem piece={p.piece} tile={false} darkSide="left" stand className="pb-emblem" />
+    </header>
+  )
+}
 
 export function HomePage() {
   const p = useProgress()
@@ -18,10 +43,19 @@ export function HomePage() {
   return (
     <div className="page">
       <section className="hero">
-        <div>
-          <h1>{doneCount === 0 ? 'Learn chess by playing it' : 'Welcome back'}</h1>
+        <div className="hero-text">
+          <span className="overline">An interactive chess course</span>
+          {doneCount === 0 ? (
+            <h1>
+              Learn chess <span className="accent">by playing it</span>
+            </h1>
+          ) : (
+            <h1>
+              Welcome <span className="accent">back</span>
+            </h1>
+          )}
           <p className="muted">
-            {doneCount} of {lessons.length} lessons complete · 🔥 {streak} day streak
+            {doneCount} of {lessons.length} lessons complete · {streak} day streak
           </p>
           <div className="row">
             {next && (
@@ -41,11 +75,25 @@ export function HomePage() {
             )}
           </div>
         </div>
+        <div className="hero-art">
+          <PieceLineup />
+        </div>
+        {streak > 0 ? (
+          <Seal className="hero-seal" label={`${streak} day streak`}>
+            <strong>{streak}</strong>
+            <span>day streak</span>
+          </Seal>
+        ) : (
+          <Seal className="hero-seal" label={`${lessons.length} lessons`}>
+            <strong>{lessons.length}</strong>
+            <span>lessons</span>
+          </Seal>
+        )}
       </section>
 
       {[0, 1, 2].map((part) => (
         <section key={part}>
-          <h3 className="section-title">{partNames[part]}</h3>
+          <PartBanner part={part} />
           <div className="cards">
             {chapters.map((c, idx) => {
               if (c.part !== part) return null
@@ -55,9 +103,15 @@ export function HomePage() {
               const body = (
                 <>
                   <div className="card-top">
-                    <span className="chapter-num">{c.num === 0 ? '♟' : c.num}</span>
-                    <strong>{c.title}</strong>
-                    {!open && <span className="lock" aria-label="Locked">🔒</span>}
+                    <div className="grow">
+                      <span className="overline">{chapterLabel(c.num)}</span>
+                      <strong className="card-title">{c.title}</strong>
+                    </div>
+                    {!open && (
+                      <span className="lock" aria-label="Locked">
+                        <Icon name="lock" />
+                      </span>
+                    )}
                   </div>
                   <p className="muted small">{c.blurb}</p>
                   <div className="progress-bar thin">
@@ -86,6 +140,9 @@ export function HomePage() {
           </div>
         </section>
       ))}
+      <div className="end-mark">
+        <Silhouette piece="rook" />
+      </div>
       <p className="muted small center">
         Chapters unlock when you pass the previous quiz ({QUIZ_PASS}%). You can open everything from the Progress page.
       </p>

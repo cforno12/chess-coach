@@ -5,7 +5,6 @@ import type { DrawShape } from 'chessground/draw'
 import type { Key } from 'chessground/types'
 import { useEffect, useRef, useState } from 'react'
 import 'chessground/assets/chessground.base.css'
-import 'chessground/assets/chessground.brown.css'
 import 'chessground/assets/chessground.cburnett.css'
 import './board.css'
 import type { Chess } from 'chess.js'
@@ -71,7 +70,13 @@ export function Board(props: BoardProps) {
       drawable: {
         enabled: true,
         eraseOnClick: true,
-        brushes: { hover: { key: 'hv', color: '#00aae6', opacity: 0.9, lineWidth: 12 } } as never,
+        // Book diagram colours: amber for moves, red for threats, ink blue for support; the hover pointer is dark ink.
+        brushes: {
+          green: { key: 'g', color: '#e29d3e', opacity: 0.95, lineWidth: 10 },
+          red: { key: 'r', color: '#d9452a', opacity: 0.9, lineWidth: 10 },
+          blue: { key: 'b', color: '#2f5f8f', opacity: 0.85, lineWidth: 10 },
+          hover: { key: 'hv', color: '#3f0a06', opacity: 0.72, lineWidth: 12 },
+        } as never,
       },
       premovable: { enabled: false },
       events: {
