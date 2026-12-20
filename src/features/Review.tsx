@@ -1,22 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getCard } from '../content'
-import type { CardStep } from '../content/types'
-import { getProgress, useProgress } from '../store/progress'
-import { dayKey, isDue } from '../store/srs'
+import { dueCards } from '../store/due'
+import { useProgress } from '../store/progress'
 import { SplitEmblem } from '../ui/pieces'
 import { shuffle } from '../ui/util'
 import { Session } from './Session'
 
 const SESSION_SIZE = 15
-
-export function dueCards(): CardStep[] {
-  const today = dayKey()
-  return Object.entries(getProgress().cards)
-    .filter(([, c]) => isDue(c, today))
-    .map(([id]) => getCard(id))
-    .filter((c): c is CardStep => !!c)
-}
 
 export function ReviewPage() {
   const [round, setRound] = useState(0)

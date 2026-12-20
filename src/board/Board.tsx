@@ -1,11 +1,11 @@
-import { Chessground } from 'chessground'
-import type { Api } from 'chessground/api'
-import type { Config } from 'chessground/config'
-import type { DrawShape } from 'chessground/draw'
-import type { Key } from 'chessground/types'
+import { Chessground } from '@lichess-org/chessground'
+import type { Api } from '@lichess-org/chessground/api'
+import type { Config } from '@lichess-org/chessground/config'
+import type { DrawShape } from '@lichess-org/chessground/draw'
+import type { Key } from '@lichess-org/chessground/types'
 import { useEffect, useRef, useState } from 'react'
-import 'chessground/assets/chessground.base.css'
-import 'chessground/assets/chessground.cburnett.css'
+import '@lichess-org/chessground/assets/chessground.base.css'
+import '@lichess-org/chessground/assets/chessground.cburnett.css'
 import './board.css'
 import type { Chess } from 'chess.js'
 import type { ShapeSpec } from '../content/types'
@@ -69,7 +69,7 @@ export function Board(props: BoardProps) {
       draggable: { showGhost: true },
       drawable: {
         enabled: true,
-        eraseOnClick: true,
+        eraseOnMovablePieceClick: true,
         // Book diagram colours: amber for moves, red for threats, ink blue for support; the hover pointer is dark ink.
         brushes: {
           green: { key: 'g', color: '#e29d3e', opacity: 0.95, lineWidth: 10 },
