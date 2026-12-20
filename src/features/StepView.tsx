@@ -1,13 +1,13 @@
-import { Chess } from 'chess.js'
+import { Chess, type Move } from 'chess.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Board, type Promo } from '../board/Board'
 import { defend } from '../content/defend'
 import { resolveStep } from '../content/position'
 import type { Step } from '../content/types'
-import { Rich } from '../ui/Rich'
+import { norm, resolve, type Token } from '../ui/notation'
+import { Notation, Rich } from '../ui/Rich'
+import { NotationContext } from '../ui/notationContext'
 import { sound } from '../ui/sound'
-
-const norm = (san: string) => san.replace(/[+#?!]/g, '')
 
 interface Props {
   step: Step
@@ -37,6 +37,9 @@ export function StepView({ step, strict = false, onDone, onResult, continueLabel
   const [reveal, setReveal] = useState<string[]>([])
   const [used, setUsed] = useState(0)
   const [stuck, setStuck] = useState(false)
+  /** Moves made on the board during this step, for resolving notation in the text. */
+  const [played, setPlayed] = useState<Move[]>([])
+  const [hovered, setHovered] = useState<Token | null>(null)
   const timer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
@@ -60,6 +63,7 @@ export function StepView({ step, strict = false, onDone, onResult, continueLabel
   const apply = (c: Chess, san: string) => {
     const m = c.move(san)
     setLastMove([m.from, m.to])
+    setPlayed((p) => [...p, m])
     setChess(new Chess(c.fen()))
     if (m.captured) sound.capture()
     else sound.move()
@@ -77,6 +81,7 @@ export function StepView({ step, strict = false, onDone, onResult, continueLabel
   const retryDrill = () => {
     setChess(base.chess ? new Chess(base.fen) : null)
     setLastMove(base.lastMove)
+    setPlayed([])
     setUsed(0)
     setStuck(false)
     setFeedback(null)
@@ -92,6 +97,7 @@ export function StepView({ step, strict = false, onDone, onResult, continueLabel
       return
     }
     setLastMove([m.from, m.to])
+    setPlayed((p) => [...p, m])
     setChess(new Chess(c.fen()))
     sound.move()
     const n = used + 1
@@ -102,7 +108,8 @@ export function StepView({ step, strict = false, onDone, onResult, continueLabel
     setSeq(1) // lock the board while the defender replies
     timer.current = window.setTimeout(() => {
       const r = defend(c)
-      c.move(r)
+      const reply = c.move(r)
+      setPlayed((p) => [...p, reply])
       setLastMove([r.from, r.to])
       setChess(new Chess(c.fen()))
       setSeq(0)
@@ -197,6 +204,11 @@ export function StepView({ step, strict = false, onDone, onResult, continueLabel
   const hintText = 'hint' in step ? step.hint : undefined
   const shapes = reveal.length ? reveal : done && interactive ? [] : step.shapes
 
+  // Notation in the text lights up on the board, but only once the step is answered so it never gives the answer away.
+  const history = useMemo(() => [...(base.chess?.history({ verbose: true }) ?? []), ...played], [base, played])
+  const hover = useMemo(() => (done && hovered ? resolve(hovered, { chess, history }) : undefined), [done, hovered, chess, history])
+  const notation = useMemo(() => ({ enabled: done, onHover: setHovered }), [done])
+
   return (
     <div className="stage">
       <div className="stage-board">
@@ -210,42 +222,49 @@ export function StepView({ step, strict = false, onDone, onResult, continueLabel
           onSquare={step.type === 'squares' ? onSquare : undefined}
           shapes={shapes}
           squareClasses={squareClasses}
+          hover={hover}
         />
       </div>
       <div className="coach" data-status={status} data-testid="coach" data-step-id={step.id} data-step-type={step.type}>
         <div className="coach-text">
-          {interactive && (
-            <div className="to-move">
-              <span className={`dot ${base.turn}`} /> {base.turn === 'white' ? 'White' : 'Black'} to move
-            </div>
-          )}
-          <Rich text={step.text} />
-          {step.type === 'drill' && !done && (
-            <p className="muted" data-testid="drill-count">
-              Moves used: {used} of {step.maxMoves}
-            </p>
-          )}
-          {step.type === 'squares' && !done && <p className="muted">Click squares on the board to select them.</p>}
-          {step.type === 'choice' && (
-            <div className="options">
-              {step.options.map((o, i) => {
-                const cls = done && i === step.answer ? 'right' : wrongOptions.includes(i) ? 'wrong' : ''
-                return (
-                  <button key={i} className={`option ${cls}`} disabled={done || wrongOptions.includes(i)} onClick={() => choose(i)}>
-                    {o}
-                  </button>
-                )
-              })}
-            </div>
-          )}
-          {hint && hintText && !done && <div className="note hint">Hint: {hintText}</div>}
-          {feedback && <div className={`note ${done && status === 'solved' ? 'good' : 'bad'}`}>{feedback}</div>}
-          {done && step.type !== 'explain' && (
-            <div className={`note ${status === 'solved' ? 'good' : 'bad'}`} data-testid="result">
-              <strong>{status === 'solved' ? (mistakes === 0 ? 'Correct!' : 'Got it.') : 'Missed.'}</strong>
-              {explain && <Rich text={explain} />}
-            </div>
-          )}
+          <NotationContext.Provider value={notation}>
+            {interactive && (
+              <div className="to-move">
+                <span className={`dot ${base.turn}`} /> {base.turn === 'white' ? 'White' : 'Black'} to move
+              </div>
+            )}
+            <Rich text={step.text} />
+            {step.type === 'drill' && !done && (
+              <p className="muted" data-testid="drill-count">
+                Moves used: {used} of {step.maxMoves}
+              </p>
+            )}
+            {step.type === 'squares' && !done && <p className="muted">Click squares on the board to select them.</p>}
+            {step.type === 'choice' && (
+              <div className="options">
+                {step.options.map((o, i) => {
+                  const cls = done && i === step.answer ? 'right' : wrongOptions.includes(i) ? 'wrong' : ''
+                  return (
+                    <button key={i} className={`option ${cls}`} disabled={done || wrongOptions.includes(i)} onClick={() => choose(i)}>
+                      {o}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+            {hint && hintText && !done && <div className="note hint">Hint: {hintText}</div>}
+            {feedback && (
+              <div className={`note ${done && status === 'solved' ? 'good' : 'bad'}`}>
+                <Notation text={feedback} />
+              </div>
+            )}
+            {done && step.type !== 'explain' && (
+              <div className={`note ${status === 'solved' ? 'good' : 'bad'}`} data-testid="result">
+                <strong>{status === 'solved' ? (mistakes === 0 ? 'Correct!' : 'Got it.') : 'Missed.'}</strong>
+                {explain && <Rich text={explain} />}
+              </div>
+            )}
+          </NotationContext.Provider>
         </div>
         <div className="coach-actions">
           {!done && hintText && !hint && !strict && (

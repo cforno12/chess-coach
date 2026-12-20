@@ -28,6 +28,8 @@ export interface BoardProps {
   shapes?: ShapeSpec[]
   /** square -> css class (mark, picked, right, wrong) */
   squareClasses?: Record<string, string>
+  /** What the learner is pointing at in the coach text: an arrow for a move, tinted squares for coordinates. */
+  hover?: { arrow?: [string, string]; squares: string[] }
 }
 
 export function toShapes(specs: ShapeSpec[] = []): DrawShape[] {
@@ -50,7 +52,7 @@ function legalDests(chess: Chess): Map<Key, Key[]> {
 }
 
 export function Board(props: BoardProps) {
-  const { fen, orientation = 'white', lastMove, chess, movable, onMove, onSquare, shapes, squareClasses } = props
+  const { fen, orientation = 'white', lastMove, chess, movable, onMove, onSquare, shapes, squareClasses, hover } = props
   const el = useRef<HTMLDivElement>(null)
   const api = useRef<Api | null>(null)
   const cb = useRef({ onMove, onSquare, chess })
@@ -66,7 +68,11 @@ export function Board(props: BoardProps) {
       animation: { duration: 180 },
       highlight: { lastMove: true, check: true },
       draggable: { showGhost: true },
-      drawable: { enabled: true, eraseOnClick: true },
+      drawable: {
+        enabled: true,
+        eraseOnClick: true,
+        brushes: { hover: { key: 'hv', color: '#00aae6', opacity: 0.9, lineWidth: 12 } } as never,
+      },
       premovable: { enabled: false },
       events: {
         select: (key) => cb.current.onSquare?.(key),
@@ -101,7 +107,6 @@ export function Board(props: BoardProps) {
       lastMove: lastMove as Key[] | undefined,
       check: chess?.inCheck() ? turn : false,
       selected: undefined,
-      highlight: { lastMove: true, check: true, custom: new Map(Object.entries(squareClasses ?? {})) as never },
       movable: {
         free: false,
         color: canMove ? movable : undefined,
@@ -109,8 +114,16 @@ export function Board(props: BoardProps) {
       },
     }
     api.current?.set(config)
-    api.current?.setAutoShapes(toShapes(shapes))
-  }, [fen, orientation, lastMove, chess, movable, shapes, squareClasses, pending, tick, coords])
+  }, [fen, orientation, lastMove, chess, movable, pending, tick, coords])
+
+  // Tints and arrows live in their own effect so that hovering the text never resets the position or a selected piece.
+  useEffect(() => {
+    const custom = new Map(Object.entries(squareClasses ?? {}))
+    for (const sq of hover?.squares ?? []) custom.set(sq, custom.has(sq) ? `${custom.get(sq)} hover` : 'hover')
+    api.current?.set({ highlight: { custom: custom as never } })
+    const extra: DrawShape[] = hover?.arrow ? [{ orig: hover.arrow[0] as Key, dest: hover.arrow[1] as Key, brush: 'hover' }] : []
+    api.current?.setAutoShapes([...toShapes(shapes), ...extra])
+  }, [shapes, squareClasses, hover])
 
   const choose = (p: Promo | null) => {
     const mv = pending
