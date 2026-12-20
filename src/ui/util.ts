@@ -1,0 +1,23 @@
+import type { Chapter } from '../content/types'
+import { QUIZ_PASS, type Progress } from '../store/progress'
+
+export function shuffle<T>(arr: T[]): T[] {
+  const a = [...arr]
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
+}
+
+export function chapterDone(c: Chapter, p: Progress): number {
+  return c.lessons.filter((l) => p.lessons[l.id]).length
+}
+
+/** A chapter opens once the previous chapter's quiz is passed (or everything is unlocked). */
+export function isUnlocked(chapters: Chapter[], index: number, p: Progress): boolean {
+  if (index === 0 || p.settings.unlockAll) return true
+  return (p.quizzes[chapters[index - 1].id] ?? 0) >= QUIZ_PASS
+}
+
+export const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(3 - n)

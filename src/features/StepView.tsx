@@ -1,0 +1,214 @@
+import { Chess } from 'chess.js'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Board, type Promo } from '../board/Board'
+import { resolveStep } from '../content/position'
+import type { Step } from '../content/types'
+import { Rich } from '../ui/Rich'
+import { sound } from '../ui/sound'
+
+const norm = (san: string) => san.replace(/[+#?!]/g, '')
+
+interface Props {
+  step: Step
+  /** strict: one attempt, then the answer is revealed (quiz and review). */
+  strict?: boolean
+  /** Called when the learner presses Continue. `correct` means solved without a mistake. */
+  onDone: (correct: boolean) => void
+  /** Called as soon as the outcome is known, before Continue. */
+  onResult?: (correct: boolean) => void
+  continueLabel?: string
+}
+
+type Status = 'active' | 'solved' | 'failed'
+
+export function StepView({ step, strict = false, onDone, onResult, continueLabel = 'Continue' }: Props) {
+  const base = useMemo(() => resolveStep(step), [step])
+  const [chess, setChess] = useState<Chess | null>(() => (base.chess ? new Chess(base.fen) : null))
+  const [lastMove, setLastMove] = useState(base.lastMove)
+  const [status, setStatus] = useState<Status>(step.type === 'explain' ? 'solved' : 'active')
+  const [mistakes, setMistakes] = useState(0)
+  const [seq, setSeq] = useState(0)
+  const [picked, setPicked] = useState<string[]>([])
+  const [checked, setChecked] = useState(false)
+  const [wrongOptions, setWrongOptions] = useState<number[]>([])
+  const [feedback, setFeedback] = useState<string | null>(null)
+  const [hint, setHint] = useState(false)
+  const [reveal, setReveal] = useState<string[]>([])
+  const timer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+
+  const fen = chess ? chess.fen() : base.fen
+  const interactive = step.type === 'move' || step.type === 'sequence'
+  const orientation = step.orientation ?? (interactive ? base.turn : 'white')
+
+  const finish = (ok: boolean, misses = mistakes) => {
+    setStatus(ok ? 'solved' : 'failed')
+    onResult?.(ok && misses === 0)
+    if (ok) sound.right()
+    else sound.wrong()
+  }
+
+  const miss = (msg: string) => {
+    setMistakes((m) => m + 1)
+    setFeedback(msg)
+    sound.wrong()
+  }
+
+  const apply = (c: Chess, san: string) => {
+    const m = c.move(san)
+    setLastMove([m.from, m.to])
+    setChess(new Chess(c.fen()))
+    if (m.captured) sound.capture()
+    else sound.move()
+    return m
+  }
+
+  const onMove = (from: string, to: string, promotion?: Promo) => {
+    if (!chess || status !== 'active') return
+    if (step.type !== 'move' && step.type !== 'sequence') return
+    const trial = new Chess(chess.fen())
+    let san: string
+    try {
+      san = trial.move({ from, to, promotion }).san
+    } catch {
+      return
+    }
+    const accepted = step.type === 'move' ? step.solution : [step.line[seq]]
+    if (accepted.map(norm).includes(norm(san))) {
+      setFeedback(null)
+      const c = new Chess(chess.fen())
+      apply(c, san)
+      if (step.type === 'move') return finish(true)
+      const reply = step.line[seq + 1]
+      if (seq + 1 >= step.line.length) return finish(true)
+      timer.current = window.setTimeout(() => {
+        apply(c, reply)
+        setSeq(seq + 2)
+        if (seq + 2 >= step.line.length) finish(true)
+      }, 450)
+      setSeq(seq + 1)
+      return
+    }
+    if (!strict) return miss(`${san} is not the move. Try again.`)
+    // strict: show the answer
+    setMistakes((m) => m + 1)
+    const c = new Chess(chess.fen())
+    const best = c.move(accepted[0])
+    setReveal([`${best.from}${best.to}:green`])
+    setFeedback(`You played ${san}. The answer was ${accepted[0]}.`)
+    finish(false, 1)
+  }
+
+  const onSquare = (sq: string) => {
+    if (step.type !== 'squares' || status !== 'active') return
+    setChecked(false)
+    setFeedback(null)
+    setPicked((p) => (p.includes(sq) ? p.filter((s) => s !== sq) : [...p, sq]))
+  }
+
+  const checkSquares = () => {
+    if (step.type !== 'squares') return
+    const ok = picked.length === step.answer.length && step.answer.every((s) => picked.includes(s))
+    setChecked(true)
+    if (ok) return finish(true)
+    if (strict) {
+      setMistakes((m) => m + 1)
+      setFeedback('Not quite. The dashed squares were missed and red ones were wrong.')
+      return finish(false, 1)
+    }
+    miss('Not quite. Green squares are right, red ones are wrong. Adjust and check again.')
+  }
+
+  const choose = (i: number) => {
+    if (step.type !== 'choice' || status !== 'active') return
+    if (i === step.answer) return finish(true)
+    setWrongOptions((w) => [...w, i])
+    if (strict) {
+      setMistakes((m) => m + 1)
+      return finish(false, 1)
+    }
+    miss('Not that one. Try again.')
+  }
+
+  const squareClasses: Record<string, string> = {}
+  for (const m of step.marks ?? []) squareClasses[m] = 'mark'
+  if (step.type === 'squares') {
+    for (const s of picked) {
+      squareClasses[s] = checked || status !== 'active' ? (step.answer.includes(s) ? 'right' : 'wrong') : 'picked'
+    }
+    if (status !== 'active') for (const s of step.answer) if (!picked.includes(s)) squareClasses[s] = 'missed'
+  }
+
+  const movable =
+    interactive && status === 'active' && chess && (step.type !== 'sequence' || seq % 2 === 0) ? base.turn : undefined
+  const done = status !== 'active'
+  const explain = 'explain' in step ? step.explain : undefined
+  const hintText = 'hint' in step ? step.hint : undefined
+  const shapes = reveal.length ? reveal : done && interactive ? [] : step.shapes
+
+  return (
+    <div className="stage">
+      <div className="stage-board">
+        <Board
+          fen={fen}
+          chess={chess}
+          orientation={orientation}
+          lastMove={lastMove}
+          movable={movable}
+          onMove={onMove}
+          onSquare={step.type === 'squares' ? onSquare : undefined}
+          shapes={shapes}
+          squareClasses={squareClasses}
+        />
+      </div>
+      <div className="coach" data-status={status} data-testid="coach">
+        <div className="coach-text">
+          {interactive && (
+            <div className="to-move">
+              <span className={`dot ${base.turn}`} /> {base.turn === 'white' ? 'White' : 'Black'} to move
+            </div>
+          )}
+          <Rich text={step.text} />
+          {step.type === 'squares' && !done && <p className="muted">Click squares on the board to select them.</p>}
+          {step.type === 'choice' && (
+            <div className="options">
+              {step.options.map((o, i) => {
+                const cls = done && i === step.answer ? 'right' : wrongOptions.includes(i) ? 'wrong' : ''
+                return (
+                  <button key={i} className={`option ${cls}`} disabled={done || wrongOptions.includes(i)} onClick={() => choose(i)}>
+                    {o}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+          {hint && hintText && !done && <div className="note hint">Hint: {hintText}</div>}
+          {feedback && <div className={`note ${done && status === 'solved' ? 'good' : 'bad'}`}>{feedback}</div>}
+          {done && step.type !== 'explain' && (
+            <div className={`note ${status === 'solved' ? 'good' : 'bad'}`} data-testid="result">
+              <strong>{status === 'solved' ? (mistakes === 0 ? 'Correct!' : 'Got it.') : 'Missed.'}</strong>
+              {explain && <Rich text={explain} />}
+            </div>
+          )}
+        </div>
+        <div className="coach-actions">
+          {!done && hintText && !hint && !strict && (
+            <button className="btn ghost" onClick={() => setHint(true)}>
+              Hint
+            </button>
+          )}
+          {!done && step.type === 'squares' && (
+            <button className="btn primary" disabled={picked.length === 0} onClick={checkSquares}>
+              Check
+            </button>
+          )}
+          {done && (
+            <button className="btn primary" autoFocus onClick={() => onDone(status === 'solved' && mistakes === 0)}>
+              {continueLabel}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
