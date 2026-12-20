@@ -1,17 +1,21 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { HashRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom'
-import { ChapterPage } from './features/Chapter'
-import { GlossaryPage } from './features/Glossary'
 import { HomePage } from './features/Home'
-import { LessonPage } from './features/Lesson'
-import { OpeningsPage, OpeningTrainer } from './features/Openings'
-import { PlayPage } from './features/Play'
-import { ProgressPage } from './features/Progress'
-import { QuizPage } from './features/Quiz'
-import { dueCards, ReviewPage } from './features/Review'
+import { dueCards } from './store/due'
 import { useProgress } from './store/progress'
 import { Icon, type IconName } from './ui/icons'
 import { SplitEmblem } from './ui/pieces'
+
+// Every page but Home loads on first visit, so the board, engine and trainers stay out of the first download.
+const ChapterPage = lazy(() => import('./features/Chapter').then((m) => ({ default: m.ChapterPage })))
+const GlossaryPage = lazy(() => import('./features/Glossary').then((m) => ({ default: m.GlossaryPage })))
+const LessonPage = lazy(() => import('./features/Lesson').then((m) => ({ default: m.LessonPage })))
+const OpeningsPage = lazy(() => import('./features/Openings').then((m) => ({ default: m.OpeningsPage })))
+const OpeningTrainer = lazy(() => import('./features/Openings').then((m) => ({ default: m.OpeningTrainer })))
+const PlayPage = lazy(() => import('./features/Play').then((m) => ({ default: m.PlayPage })))
+const ProgressPage = lazy(() => import('./features/Progress').then((m) => ({ default: m.ProgressPage })))
+const QuizPage = lazy(() => import('./features/Quiz').then((m) => ({ default: m.QuizPage })))
+const ReviewPage = lazy(() => import('./features/Review').then((m) => ({ default: m.ReviewPage })))
 
 function Nav() {
   useProgress()
@@ -65,19 +69,21 @@ export default function App() {
       <ScrollTop />
       <Nav />
       <main>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/chapter/:id" element={<ChapterPage />} />
-          <Route path="/lesson/:id" element={<LessonPage />} />
-          <Route path="/quiz/:id" element={<QuizPage />} />
-          <Route path="/review" element={<ReviewPage />} />
-          <Route path="/openings" element={<OpeningsPage />} />
-          <Route path="/openings/:id" element={<OpeningTrainer />} />
-          <Route path="/play" element={<PlayPage />} />
-          <Route path="/progress" element={<ProgressPage />} />
-          <Route path="/glossary" element={<GlossaryPage />} />
-          <Route path="*" element={<HomePage />} />
-        </Routes>
+        <Suspense fallback={null}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/chapter/:id" element={<ChapterPage />} />
+            <Route path="/lesson/:id" element={<LessonPage />} />
+            <Route path="/quiz/:id" element={<QuizPage />} />
+            <Route path="/review" element={<ReviewPage />} />
+            <Route path="/openings" element={<OpeningsPage />} />
+            <Route path="/openings/:id" element={<OpeningTrainer />} />
+            <Route path="/play" element={<PlayPage />} />
+            <Route path="/progress" element={<ProgressPage />} />
+            <Route path="/glossary" element={<GlossaryPage />} />
+            <Route path="*" element={<HomePage />} />
+          </Routes>
+        </Suspense>
       </main>
     </HashRouter>
   )

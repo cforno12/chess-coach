@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom'
 import { chapters, lessons } from '../content'
 import { openings } from '../content/openings'
+import { dueCards } from '../store/due'
 import { QUIZ_PASS, useProgress } from '../store/progress'
 import { currentStreak, dayKey, isDue } from '../store/srs'
 import { Icon } from '../ui/icons'
 import { PieceLineup, Seal, Silhouette, SplitEmblem, type PieceName } from '../ui/pieces'
 import { chapterDone, chapterLabel, isUnlocked } from '../ui/util'
-import { dueCards } from './Review'
 
 /** Each part opens with a two-tone band, the way the parts of a book open with a full-page plate. */
 const parts: { label: string; level: string; sub: string; piece: PieceName }[] = [
