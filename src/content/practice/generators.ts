@@ -3,6 +3,7 @@ import * as b from './basics'
 import * as e from './early'
 import { openingPractice } from './lines'
 import * as m from './mates'
+import * as st from './structure'
 import type { PracticeDef } from './pools'
 import { type Rng, pick } from './random'
 import * as t from './tactics'
@@ -121,6 +122,8 @@ const raw: Record<string, Generator> = {
   'ch6-fifty-material': slots(e.fiftyMoveReset, e.insufficientMaterial, e.insufficientMaterial, e.fiftyMoveReset, e.insufficientMaterial, e.insufficientMaterial),
   'ch7-discovered': slots(t.spotDiscovery, t.discoveredCheck, t.spotDiscovery, t.discoveredCheck, t.discoveredCheck, t.discoveredCheck),
   'ch14-cca': slots(t.hangingPiece, (r) => m.backRank(r, 'R'), t.knightFork, (r) => m.queenWithHelper(r, pick(r, ['B', 'N'] as const)), t.skewer, t.discoveredCheck),
+  'ch13-kp': slots(st.squareCorners, st.ruleOfSquare, st.opposition, st.ruleOfSquare, st.opposition, st.ruleOfSquare),
+  'ch15-pawns': slots(st.isolatedPawns, st.doubledPawns, st.passedPawns, st.isolatedPawns, st.passedPawns, st.passedPawns),
   'ch6-stalemate': slots(m.mateOrStalemate, m.mateOrStalemate, m.mateNotStalemate, m.mateOrStalemate, m.mateOrStalemate, m.mateNotStalemate),
 }
 

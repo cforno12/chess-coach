@@ -1,5 +1,5 @@
 import { Chess, type Move, type Square } from 'chess.js'
-import { type Placement, attempt, dist, drop, fr, int, isWhite, join, onBoard, pick, pieceName, playable, reach, sq, toFen } from './kit'
+import { type Placement, VALUES, attempt, dist, drop, fr, int, isWhite, join, onBoard, pick, pieceName, playable, reach, sq, toFen } from './kit'
 import type { PracticeDef } from './pools'
 import type { Rng } from './random'
 
@@ -14,6 +14,27 @@ const kings = (rng: Rng, p: Placement) => {
   const wk = drop(rng, p, 'K')!
   return drop(rng, p, 'k', (s) => dist(s, wk) >= 3)
 }
+
+/** Captures of a piece worth more than the capturer, or of one that cannot be taken back. */
+function winsMaterial(c: Chess, x: Move): boolean {
+  if (!x.captured) return false
+  if (x.piece !== 'k' && VALUES[x.captured] > VALUES[x.piece]) return true
+  const t = after(c, x)
+  return !t.moves({ verbose: true }).some((r) => r.to === x.to)
+}
+
+/** After `m`, whatever the opponent replies, a follow-up from `from` (the piece that moved) still wins material. */
+function stillWins(c: Chess, m: Move, from: string[] = [m.to]): boolean {
+  const t = after(c, m)
+  const replies = t.moves({ verbose: true })
+  return replies.length > 0 && replies.every((r) => {
+    const u = after(t, r)
+    return u.moves({ verbose: true }).some((x) => from.includes(x.from) && winsMaterial(u, x))
+  })
+}
+
+/** No checks for either side apart from the answer: the position is about the one idea, with no counter-tactics. */
+const quietFor = (c: Chess) => !c.moves().some((m) => m.includes('+'))
 
 /* ---------- piece vision ---------- */
 
@@ -68,6 +89,8 @@ export function hangingPiece(rng: Rng): PracticeDef {
       if (hanging.length !== 1 || attacked.length < 2 || p[hanging[0]] === 'p') return null
       const takes = c.moves({ verbose: true }).filter((m) => m.to === hanging[0])
       if (!takes.length || takes.some((m) => whitePieces(p).some((s) => after(c, m).isAttacked((s === m.from ? m.to : s) as Square, 'b')))) return null
+      // Nothing more forcing than the capture for White, and no counter-check for Black afterwards.
+      if (c.moves().some((m) => m.includes('+')) || takes.some((m) => !quietFor(after(c, m)))) return null
       return {
         type: 'move',
         fen: c.fen(),
@@ -115,7 +138,8 @@ export function knightFork(rng: Rng): PracticeDef {
         if (t.isAttacked(m.to, 'b')) return false
         return jumpsFrom(m.to).filter((s) => p[s] && BIG.includes(p[s])).length >= 2
       })
-      if (forks.length !== 1) return null
+      // The expensive check last, once there is exactly one candidate.
+      if (forks.length !== 1 || !stillWins(c, forks[0])) return null
       const names = jumpsFrom(forks[0].to).filter((s) => p[s] && BIG.includes(p[s])).map((s) => pieceName(p[s]))
       const both = names[0] === names[1] ? `both ${names[0]}s` : `the ${names[0]} and the ${names[1]}`
       return {
@@ -133,15 +157,17 @@ export function knightFork(rng: Rng): PracticeDef {
 export function pawnFork(rng: Rng): PracticeDef {
   return attempt(
     () => {
-      const p: Placement = {}
-      const f = int(rng, 1, 6)
-      const r = int(rng, 1, 3)
+      // Both kings castled behind their pawns (White's rook guards the back rank), so the side being forked has no
+      // easy check to wriggle out with. The fork itself happens on the queenside.
+      const p: Placement = { g1: 'K', f1: 'R', f2: 'P', g2: 'P', h2: 'P', g8: 'k', f7: 'p', g7: 'p', h7: 'p' }
+      const f = int(rng, 1, 4)
+      const r = int(rng, 2, 3)
       p[sq(f, r)] = 'P'
-      const pair = pick(rng, [['n', 'r'], ['r', 'n'], ['n', 'n'], ['r', 'r']])
+      const pair = pick(rng, [['n', 'r'], ['r', 'n'], ['n', 'n'], ['r', 'r'], ['b', 'r'], ['n', 'b']])
       p[sq(f - 1, r + 2)] = pair[0]
       p[sq(f + 1, r + 2)] = pair[1]
-      if (!drop(rng, p, 'K', (s) => s[1] === '1') || !drop(rng, p, 'k', (s) => s[1] === '8')) return null
-      for (let i = int(rng, 1, 3); i > 0; i--) drop(rng, p, pick(rng, ['p', 'P', 'P', 'b']))
+      if (rng() < 0.7) p.f8 = 'r'
+      for (let i = int(rng, 1, 3); i > 0; i--) drop(rng, p, pick(rng, ['p', 'P', 'b', 'N']), (s) => s[0] < 'f')
       const c = playable(p)
       if (!c || c.inCheck()) return null
       const moves = c.moves({ verbose: true })
@@ -152,7 +178,7 @@ export function pawnFork(rng: Rng): PracticeDef {
         const hit = [-1, 1].map((d) => (onBoard(mf + d, mr + 1) ? p[sq(mf + d, mr + 1)] : '')).filter((ch) => ch && ['n', 'b', 'r', 'q'].includes(ch))
         return hit.length === 2 && !after(c, m).isAttacked(m.to, 'b')
       })
-      if (forks.length !== 1) return null
+      if (forks.length !== 1 || !quietFor(after(c, forks[0])) || !stillWins(c, forks[0])) return null
       return {
         type: 'move',
         fen: c.fen(),
@@ -299,8 +325,13 @@ export function discoveredCheck(rng: Rng): PracticeDef {
         if (m.from !== blocker || !m.san.includes('+')) return false
         if (m.to === q) return true
         const t = after(c, m)
-        // Whatever Black does about the check, the queen falls.
-        return t.moves({ verbose: true }).every((r) => after(t, r).moves({ verbose: true }).some((x) => x.to === q && (x.from === m.to || x.from === slider)))
+        // The piece that moves must not simply be lost: a discovery that gives back a piece is not the clean win.
+        if (t.isAttacked(m.to as Square, 'b')) return false
+        // Whatever Black does about the check, the queen falls, and not just for a queen in return.
+        return t.moves({ verbose: true }).every((r) => {
+          const u = after(t, r)
+          return u.moves({ verbose: true }).some((x) => x.to === q && (x.from === m.to || x.from === slider) && winsMaterial(u, x))
+        })
       })
       if (wins.length < 1 || wins.length > 2) return null
       const taker = pieceName(p[blocker])

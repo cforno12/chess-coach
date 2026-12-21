@@ -3,6 +3,8 @@
 An interactive chess course that runs entirely in the browser. You learn by moving pieces on a board rather than by reading.
 
 - **57 lessons in 16 modules**, from how the pieces move up to intermediate openings, endgames, tactics and strategy. Every lesson is a series of short steps: play the move, click the squares, pick the answer, or checkmate a king that runs away.
+- **A practice round after every lesson**: six fresh positions on the lesson's idea, different each time. Most are generated (where a knight can go, mate in one, forks, the rule of the square, pawn structures, opening lines from memory); the rest are drawn from hand-written sets. Any finished lesson can be practised again from its chapter page.
+- **Going back**: in a lesson, Back and the segmented progress bar return to any earlier slide; exercises you already answered reopen with their answer, and nothing is graded twice. In Review, "Reread the lesson" opens the lesson's slides over the card (opening it before answering counts the card as missed). Chapter quizzes stay closed-book.
 - **Chapter quizzes** that unlock the next chapter at 70%.
 - **Spaced-repetition review**: every exercise you meet comes back after 1, 3, 7, 16 and 35 days.
 - **Opening trainer** with 28 lines, learned with arrows and then tested from memory.
@@ -41,6 +43,8 @@ The build uses relative paths, so it works at `https://<user>.github.io/<repo>/`
 ## Adding or editing lessons
 
 Lessons are data in `src/content/chapters/`. A step is one of `explain`, `move`, `sequence`, `squares`, `choice` or `drill` (see `src/content/types.ts`). Positions are given as a FEN, or as a list of moves from the starting position. Run `npm test` after editing: it rejects illegal positions, illegal solutions, and "mate" steps that are not mate.
+
+Practice rounds live in `src/content/practice/`. A lesson gets its round either from a generator (`generators.ts`, built on the helpers in `kit.ts`) or from a hand-written pool (`pools/`). Generators build positions with chess.js and compute the answer, and every exercise they make passes the same validator as the lessons (`src/content/validate.ts`) before it is shown. In a pool, `turned()` from `variants.ts` makes mirrored and colour-swapped copies of a lesson position, so a pattern can be drilled on boards that look different. `npm test` checks every generator 30 times over, every pool exercise, and that each "mate in N" pool line is forced; `npm run check:engine` also runs a fixed sample of generated exercises through Stockfish.
 
 Squares and moves in lesson text light up on the board when hovered, once a step is answered (explanations always). Write squares as `e4`, moves as `Nf3`, `cxd4` or `O-O`, and lines as `1. e4 e5 2. Nf3` or `1...c5`. Bare coordinates mean squares; inside a numbered line they are pawn moves. Numbered lines from move 1 must be legal, which `npm test` checks.
 
