@@ -113,6 +113,10 @@ export const actions = {
     const next = reschedule || !prev ? grade(prev, correct, today) : prev
     set({ ...p, cards: { ...p.cards, [id]: next } })
   },
+  /** Counts a generated practice exercise towards the streak and daily activity. It is never scheduled for review. */
+  practiced() {
+    set(touch(state, 1))
+  },
   completeLesson(id: string, stars: number) {
     const p = touch(state)
     set({ ...p, lessons: { ...p.lessons, [id]: Math.max(p.lessons[id] ?? 0, stars) } })

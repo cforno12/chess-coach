@@ -27,7 +27,9 @@ function serve() {
 
 let passed = 0
 const failures = []
+let current = ''
 async function test(name, fn) {
+  current = name
   try {
     await fn()
     passed++
@@ -47,12 +49,16 @@ async function main() {
   const root = `http://localhost:${server.address().port}${BASE}`
   const browser = await chromium.launch()
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 820 }, deviceScaleFactor: 2 })
+  // Pin the dice, so practice rounds hold the positions the answer key was written for.
+  await ctx.addInitScript((seed) => localStorage.setItem('chess-coach-seed', String(seed)), key.seed)
   const page = await ctx.newPage()
   const errors = []
-  page.on('pageerror', (e) => errors.push('pageerror: ' + e.message))
-  page.on('console', (m) => m.type() === 'error' && errors.push('console: ' + m.text()))
-  page.on('requestfailed', (r) => errors.push('requestfailed: ' + r.url()))
-  page.on('response', (r) => r.status() >= 400 && errors.push(`http ${r.status()}: ${r.url()}`))
+  // Each error is tagged with the test that was running, so a failure says where it came from.
+  const err = (msg) => errors.push(`[${current}] ${msg}`)
+  page.on('pageerror', (e) => err('pageerror: ' + e.message))
+  page.on('console', (m) => m.type() === 'error' && err('console: ' + m.text()))
+  page.on('requestfailed', (r) => err('requestfailed: ' + r.url()))
+  page.on('response', (r) => r.status() >= 400 && err(`http ${r.status()}: ${r.url()}`))
 
   const go = (hash) => page.goto(root + '#' + hash)
   const coach = page.locator('[data-testid=coach]')
@@ -121,15 +127,21 @@ async function main() {
 
   async function completeLesson(id, { stopAt } = {}) {
     await go('/lesson/' + id)
-    const steps = key.lessons.find((l) => l.id === id).steps
+    const steps = allSteps(id)
     for (let i = 0; i < steps.length; i++) {
-      await page.waitForFunction((sid) => document.querySelector('[data-testid=coach]')?.getAttribute('data-step-id') === sid, steps[i])
+      await onStep(steps[i])
       if (stopAt === i) return
       await answer()
       await next()
     }
     await page.waitForSelector('text=Lesson complete')
   }
+  /** A lesson's own steps, then the slide that opens its practice round, then the round. */
+  function allSteps(id) {
+    const l = key.lessons.find((x) => x.id === id)
+    return l.practice.length ? [...l.steps, id + '#practice', ...l.practice] : l.steps
+  }
+  const onStep = (sid) => page.waitForFunction((s) => document.querySelector('[data-testid=coach]')?.getAttribute('data-step-id') === s, sid)
   const store = () => page.evaluate(() => JSON.parse(localStorage.getItem('chess-coach-progress-v1')))
 
   console.log('Browser tests at ' + root)
@@ -161,9 +173,9 @@ async function main() {
     await page.waitForSelector('[data-testid=result]')
     await shot('03-lesson-move')
     await next()
-    const steps = key.lessons.find((l) => l.id === 'basics-pawn').steps
+    const steps = allSteps('basics-pawn')
     for (let i = 1; i < steps.length; i++) {
-      await page.waitForFunction((sid) => document.querySelector('[data-testid=coach]')?.getAttribute('data-step-id') === sid, steps[i])
+      await onStep(steps[i])
       await answer()
       if (i === 4) assert((await fen()).startsWith('4Q3/'), 'promotion should give a queen: ' + (await fen()))
       if (i === 5) assert((await fen()).startsWith('4k3/8/3P4/8'), 'en passant should remove the pawn: ' + (await fen()))
@@ -173,11 +185,67 @@ async function main() {
     assert((await store()).lessons['basics-pawn'] === 2, 'one retry should give 2 stars')
   })
 
+  await test('lesson: going back to an earlier slide and returning', async () => {
+    const steps = allSteps('basics-knight')
+    await go('/lesson/basics-knight')
+    await onStep(steps[0])
+    assert((await page.locator('[data-testid=step-back]').count()) === 0, 'no Back button on the first slide')
+    await next()
+    await onStep(steps[1])
+    // Stuck on an exercise: go back and reread the slide before it, then come back.
+    await page.locator('[data-testid=step-back]').click()
+    await onStep(steps[0])
+    assert((await page.locator('.coach-actions .btn.primary').innerText()) === 'Next', 'an earlier slide should offer Next')
+    await page.locator('[data-testid=step-resume]').click()
+    await onStep(steps[1])
+    assert((await coach.getAttribute('data-status')) === 'active', 'the unanswered exercise should still be waiting')
+    await answer()
+    await next()
+    await onStep(steps[2])
+    const cards = Object.keys((await store()).cards).length
+    // An answered exercise is read-only when revisited: it shows its answer and is not graded again.
+    await page.locator('.steps-bar button').nth(1).click()
+    await onStep(steps[1])
+    assert((await coach.getAttribute('data-status')) === 'solved', 'a revisited exercise should show as answered')
+    assert((await page.locator('[data-testid=result]').innerText()).includes('ANSWER') || (await page.locator('[data-testid=result]').innerText()).includes('Answer'), 'a revisited exercise should show its answer')
+    await shot('04b-lesson-back')
+    assert(Object.keys((await store()).cards).length === cards, 'revisiting must not record anything')
+    assert(await page.locator('.steps-bar button').nth(3).isDisabled(), 'steps not yet reached cannot be jumped to')
+    await page.locator('[data-testid=step-resume]').click()
+    for (let i = 2; i < steps.length; i++) {
+      await onStep(steps[i])
+      if (steps[i].endsWith('#practice')) await shot('04c-practice-intro')
+      await answer()
+      await next()
+    }
+    await page.waitForSelector('text=Lesson complete')
+    assert((await store()).lessons['basics-knight'] === 3, 'going back should not cost stars')
+  })
+
+  await test('practice: a round on its own, from the chapter page', async () => {
+    await go('/chapter/basics')
+    await page.getByRole('link', { name: 'Practise The knight' }).click()
+    const before = await store()
+    for (const sid of key.lessons.find((l) => l.id === 'basics-knight').practice) {
+      await onStep(sid)
+      await answer()
+      await next()
+    }
+    await page.waitForSelector('[data-testid=practice-result]')
+    await shot('04d-practice-result')
+    const after = await store()
+    assert(Object.keys(after.cards).length === Object.keys(before.cards).length, 'generated exercises are not review cards')
+    const day = Object.keys(after.activity)[0]
+    assert(after.activity[day] === before.activity[day] + 6, 'six practice exercises should count as activity')
+    await page.getByRole('button', { name: 'Another round' }).click()
+    await onStep('basics-knight#g0')
+  })
+
   await test('progress survives a reload', async () => {
     await page.reload()
     await go('/chapter/basics')
     await page.waitForSelector('.lesson-row')
-    assert((await page.locator('.lesson-idx.done').count()) === 2, 'two lessons should show as done')
+    assert((await page.locator('.lesson-idx.done').count()) === 3, 'three lessons should show as done')
     await shot('04-chapter')
   })
 
@@ -187,6 +255,7 @@ async function main() {
 
   await test('drill: stalemate is caught, retry works, mate completes it', async () => {
     await completeLesson('ch4-kq', { stopAt: 4 })
+    assert((await coach.getAttribute('data-step-type')) === 'drill', 'expected the drill step')
     await play({ from: 'e7', to: 'f7' }, 'white')
     await page.waitForSelector('text=Stalemate!')
     await shot('05-drill-stalemate')
@@ -257,6 +326,30 @@ async function main() {
     const dueAfter = Object.values(after.cards).filter((c) => c.due === '2000-01-01').length
     assert(dueAfter < dueBefore, `due cards should drop (${dueBefore} -> ${dueAfter})`)
     await shot('07-review')
+  })
+
+  await test('review: rereading the lesson first counts the card as missed', async () => {
+    await page.waitForSelector('[data-testid=coach]')
+    const id = await coach.getAttribute('data-step-id')
+    await page.locator('[data-testid=reread-open]').click()
+    await page.waitForSelector('[data-testid=reread] cg-board')
+    await shot('07b-reread')
+    const card = (await store()).cards[id]
+    assert(card.box === 1 && card.due > '2000-01-01', 'a reread card should be rescheduled as missed: ' + JSON.stringify(card))
+    await page.locator('[data-testid=reread] .back').click()
+    assert((await page.locator('[data-testid=reread]').count()) === 0, 'the panel should close')
+    assert((await coach.getAttribute('data-step-id')) === id, 'the same card should still be waiting')
+    if (key.steps[id].type !== 'drill') {
+      const seen = (await store()).cards[id].seen
+      await answer()
+      assert((await store()).cards[id].seen === seen, 'the card must not be graded a second time')
+    }
+  })
+
+  await test('quiz: no rereading during a quiz', async () => {
+    await go('/quiz/basics')
+    await page.waitForSelector('[data-testid=coach]')
+    assert((await page.locator('[data-testid=reread-open]').count()) === 0, 'quizzes are closed-book')
   })
 
   await test('opening trainer: learn with arrows, then a wrong move in test mode', async () => {
@@ -331,19 +424,20 @@ async function main() {
 
   await test('lesson text: hovering a square or move lights it up on the board', async () => {
     const hoverArrows = page.locator('cg-container svg line[stroke="#3f0a06"]')
-    const tinted = page.locator('cg-board square.hover')
+    // Chessground hides highlight squares it no longer needs (display: none) instead of removing them, so count only visible ones.
+    const tintedNow = () => page.evaluate(() => [...document.querySelectorAll('cg-board square.hover')].filter((e) => e.style.display !== 'none').length)
     await completeLesson('ch2-principles', { stopAt: 2 }) // the golden-moves explanation
     await coach.locator('.coord', { hasText: /^Nf3$/ }).hover()
     await page.waitForSelector('cg-board square.hover')
     await shot('15-hover-notation')
     await page.mouse.move(5, 5)
-    await page.waitForFunction(() => !document.querySelector('cg-board square.hover'))
+    await page.waitForFunction(() => ![...document.querySelectorAll('cg-board square.hover')].some((e) => e.style.display !== 'none'))
 
     await go('/lesson/ch2-e4')
     await page.waitForSelector('cg-board piece')
     await coach.locator('.coord', { hasText: /^e4$/ }).hover()
     await hoverArrows.first().waitFor({ state: 'attached' }) // a straight line has no width, so it never counts as visible
-    assert((await tinted.count()) === 0, 'a move should draw an arrow, not tint a square')
+    assert((await tintedNow()) === 0, 'a move should draw an arrow, not tint a square')
 
     // Coordinate drills must not give the answer away until they are answered.
     await completeLesson('basics-board', { stopAt: 2 })

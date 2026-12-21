@@ -40,6 +40,11 @@ export function toShapes(specs: ShapeSpec[] = []): DrawShape[] {
   })
 }
 
+/** Empties every arrow and circle at once, without a redraw. */
+function clearDrawings(ground: Api) {
+  Object.assign(ground.state.drawable, { autoShapes: [], shapes: [], current: undefined })
+}
+
 function legalDests(chess: Chess): Map<Key, Key[]> {
   const dests = new Map<Key, Key[]>()
   for (const m of chess.moves({ verbose: true })) {
@@ -60,10 +65,14 @@ export function Board(props: BoardProps) {
   // Bumped after every learner move so the board snaps back if the move was not accepted.
   const [tick, setTick] = useState(0)
   const coords = useProgress().settings.coords
+  /** False while the board has no size, e.g. while React hides the old page as the next one loads. */
+  const shown = useRef(true)
+  const [shownTick, setShownTick] = useState(0)
 
   useEffect(() => {
-    if (!el.current) return
-    api.current = Chessground(el.current, {
+    const host = el.current
+    if (!host) return
+    const ground = Chessground(host, {
       animation: { duration: 180 },
       highlight: { lastMove: true, check: true },
       draggable: { showGhost: true },
@@ -98,7 +107,25 @@ export function Board(props: BoardProps) {
         },
       },
     })
-    return () => api.current?.destroy()
+    api.current = ground
+    // Chessground computes arrow coordinates from the board's size, so on a hidden (0 x 0) board they come out as
+    // NaN and the browser logs errors. Drop the arrows the moment the board loses its size, before chessground
+    // redraws, and put them back once it is visible again.
+    const ro = new ResizeObserver(([entry]) => {
+      const visible = entry.contentRect.width > 0 && entry.contentRect.height > 0
+      if (visible === shown.current) return
+      shown.current = visible
+      if (!visible) clearDrawings(ground)
+      if (visible) setShownTick((t) => t + 1)
+    })
+    ro.observe(host)
+    return () => {
+      ro.disconnect()
+      // A redraw may still be scheduled for the next frame, and chessground runs it even after destroy(). On a
+      // detached board every size is 0, so arrows would get NaN coordinates: leave it nothing to draw.
+      clearDrawings(ground)
+      ground.destroy()
+    }
   }, [])
 
   useEffect(() => {
@@ -127,8 +154,8 @@ export function Board(props: BoardProps) {
     for (const sq of hover?.squares ?? []) custom.set(sq, custom.has(sq) ? `${custom.get(sq)} hover` : 'hover')
     api.current?.set({ highlight: { custom: custom as never } })
     const extra: DrawShape[] = hover?.arrow ? [{ orig: hover.arrow[0] as Key, dest: hover.arrow[1] as Key, brush: 'hover' }] : []
-    api.current?.setAutoShapes([...toShapes(shapes), ...extra])
-  }, [shapes, squareClasses, hover])
+    if (shown.current) api.current?.setAutoShapes([...toShapes(shapes), ...extra])
+  }, [shapes, squareClasses, hover, shownTick])
 
   const choose = (p: Promo | null) => {
     const mv = pending

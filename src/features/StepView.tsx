@@ -1,8 +1,8 @@
 import { Chess, type Move } from 'chess.js'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Board, type Promo } from '../board/Board'
 import { defend } from '../content/defend'
-import { resolveStep } from '../content/position'
+import { resolveStep, type Resolved } from '../content/position'
 import type { Step } from '../content/types'
 import { norm, resolve, type Token } from '../ui/notation'
 import { Notation, Rich } from '../ui/Rich'
@@ -20,18 +20,33 @@ interface Props {
   /** Called as soon as the outcome is known, before Continue. */
   onResult?: (correct: boolean) => void
   continueLabel?: string
+  /** Show the step already answered and read-only: for going back to earlier slides. Nothing is graded. */
+  review?: boolean
+  /** Extra buttons, placed at the left of the action row (e.g. Back). */
+  extraActions?: ReactNode
+}
+
+/** The board as it stands once the step is solved, for review mode. */
+function solvedBoard(step: Step, base: Resolved): { chess: Chess | null; lastMove?: [string, string]; played: Move[] } {
+  const sans = step.type === 'move' ? [step.solution[0]] : step.type === 'sequence' ? step.line : []
+  if (!base.chess || sans.length === 0) return { chess: base.chess ? new Chess(base.fen) : null, lastMove: base.lastMove, played: [] }
+  const c = new Chess(base.fen)
+  const played = sans.map((san) => c.move(san))
+  const last = played[played.length - 1]
+  return { chess: c, lastMove: [last.from, last.to], played }
 }
 
 type Status = 'active' | 'solved' | 'failed'
 
-export function StepView({ step, strict = false, onDone, onResult, continueLabel = 'Continue' }: Props) {
+export function StepView({ step, strict = false, onDone, onResult, continueLabel = 'Continue', review = false, extraActions }: Props) {
   const base = useMemo(() => resolveStep(step), [step])
-  const [chess, setChess] = useState<Chess | null>(() => (base.chess ? new Chess(base.fen) : null))
-  const [lastMove, setLastMove] = useState(base.lastMove)
-  const [status, setStatus] = useState<Status>(step.type === 'explain' ? 'solved' : 'active')
+  const [start] = useState(() => (review ? solvedBoard(step, base) : { chess: base.chess ? new Chess(base.fen) : null, lastMove: base.lastMove, played: [] }))
+  const [chess, setChess] = useState<Chess | null>(start.chess)
+  const [lastMove, setLastMove] = useState(start.lastMove)
+  const [status, setStatus] = useState<Status>(step.type === 'explain' || review ? 'solved' : 'active')
   const [mistakes, setMistakes] = useState(0)
   const [seq, setSeq] = useState(0)
-  const [picked, setPicked] = useState<string[]>([])
+  const [picked, setPicked] = useState<string[]>(review && step.type === 'squares' ? step.answer : [])
   const [checked, setChecked] = useState(false)
   const [wrongOptions, setWrongOptions] = useState<number[]>([])
   const [feedback, setFeedback] = useState<string | null>(null)
@@ -40,7 +55,7 @@ export function StepView({ step, strict = false, onDone, onResult, continueLabel
   const [used, setUsed] = useState(0)
   const [stuck, setStuck] = useState(false)
   /** Moves made on the board during this step, for resolving notation in the text. */
-  const [played, setPlayed] = useState<Move[]>([])
+  const [played, setPlayed] = useState<Move[]>(start.played)
   const [hovered, setHovered] = useState<Token | null>(null)
   const timer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(timer.current), [])
@@ -274,7 +289,7 @@ export function StepView({ step, strict = false, onDone, onResult, continueLabel
               <div className={`note ${status === 'solved' ? 'good' : 'bad'}`} data-testid="result">
                 <strong className="note-label">
                   <Icon name={status === 'solved' ? 'check' : 'cross'} />
-                  {status === 'solved' ? (mistakes === 0 ? 'Correct!' : 'Got it.') : 'Missed.'}
+                  {review ? 'Answer' : status === 'solved' ? (mistakes === 0 ? 'Correct!' : 'Got it.') : 'Missed.'}
                 </strong>
                 {explain && <Rich text={explain} />}
               </div>
@@ -282,6 +297,7 @@ export function StepView({ step, strict = false, onDone, onResult, continueLabel
           </NotationContext.Provider>
         </div>
         <div className="coach-actions">
+          {extraActions && <div className="actions-left">{extraActions}</div>}
           {!done && hintText && !hint && !strict && (
             <button className="btn ghost" onClick={() => setHint(true)}>
               Hint

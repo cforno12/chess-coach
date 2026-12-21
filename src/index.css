@@ -148,6 +148,7 @@ main { min-height: calc(100dvh - 60px); }
 .btn.primary:hover { background: var(--primary-hover); }
 .btn.ghost { background: transparent; border-color: var(--rule-soft); color: var(--text); }
 .btn.ghost:hover { border-color: var(--rule); }
+.btn.small { padding: 6px 10px 5px; font-size: 0.8rem; }
 .btn.danger { color: var(--bad); border-color: var(--bad); }
 
 /* seal: the round sticker */
@@ -213,6 +214,20 @@ main { min-height: calc(100dvh - 60px); }
 .progress-bar { flex: 1; height: 10px; background: var(--track); border: 1px solid var(--rule); overflow: hidden; }
 .progress-bar > div { height: 100%; background: var(--accent); transition: width 0.3s; }
 .progress-bar.thin { height: 7px; flex: none; }
+/* lesson progress: one segment per step; the ones already reached are buttons that jump back to that step */
+.steps-bar { flex: 1; display: flex; gap: 3px; min-width: 0; }
+.steps-bar button {
+  flex: 1; min-width: 0; height: 12px; padding: 0; border: 1px solid var(--rule); background: var(--track); cursor: pointer;
+  position: relative;
+}
+/* a taller invisible hit area, so the thin segments are easy to tap */
+.steps-bar button::after { content: ''; position: absolute; inset: -11px 0; }
+.steps-bar button.done { background: var(--accent); border-color: var(--accent); }
+.steps-bar button.current { background: var(--heading); border-color: var(--heading); transform: scaleY(1.5); }
+.steps-bar button.gap { margin-left: 7px; }
+.steps-bar button:disabled { cursor: default; }
+.steps-bar button:not(:disabled):hover { border-color: var(--heading); }
+.steps-bar button:focus-visible { outline: 2px solid var(--heading); outline-offset: 2px; }
 
 .section-title {
   display: flex; align-items: center; gap: 14px; margin: 36px 0 14px;
@@ -231,6 +246,7 @@ main { min-height: calc(100dvh - 60px); }
 .lesson-list { display: flex; flex-direction: column; }
 .lesson-row { display: flex; align-items: center; gap: 14px; padding: 13px 8px; border-top: 1px solid var(--rule-soft); }
 .lesson-row:first-child { border-top: 0; }
+.lesson-main { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; }
 .lesson-row:hover { background: var(--panel-2); }
 .lesson-row.next { background: var(--panel-2); }
 .lesson-row.next .lesson-idx:not(.done) { border-color: var(--accent); color: var(--accent); }
@@ -251,6 +267,10 @@ main { min-height: calc(100dvh - 60px); }
 .status-art .seal strong { font-size: 1.35rem; }
 .status-art .seal span { font-size: 0.6rem; }
 
+/* a full-screen panel over the page, used to reread lesson slides without losing the question underneath */
+.overlay { position: fixed; inset: 0; z-index: 50; overflow-y: auto; background: var(--bg); }
+.overlay .back { background: none; cursor: pointer; font: inherit; }
+
 /* player */
 .player-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
 .back { display: grid; place-items: center; width: 34px; height: 34px; color: var(--muted); border: 1px solid var(--rule-soft); }
@@ -268,6 +288,7 @@ main { min-height: calc(100dvh - 60px); }
 .coach-text { padding: 20px 24px; overflow-y: auto; flex: 1; font-size: 1.05rem; line-height: 1.62; }
 .coach-actions { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--rule-soft); }
 .coach-actions.wrap { flex-wrap: wrap; align-items: center; }
+.actions-left { display: flex; gap: 10px; margin-right: auto; }
 /* "White to move", with a red arrow pointing at the board, as a book caption points at its diagram */
 .to-move { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font: 700 0.86rem/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.08em; color: var(--heading); }
 .to-move::before { content: '←'; color: var(--accent); font: 800 1.25rem/1 var(--font-body); margin-top: -2px; }

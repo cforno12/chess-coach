@@ -24,6 +24,7 @@ export function ReviewPage() {
         cards={cards}
         title="Review"
         backTo="/"
+        reread
         summary={(correct, n) => (
           <div className="page narrow center" data-testid="review-result">
             <div className="status-art">
@@ -32,7 +33,7 @@ export function ReviewPage() {
             <h1>
               {correct}/{n} remembered
             </h1>
-            <p className="muted">Correct cards come back later; missed ones return tomorrow.</p>
+            <p className="muted">Correct cards come back later; missed and reread ones return tomorrow.</p>
             <div className="row center">
               <Link className="btn ghost" to="/">
                 Home

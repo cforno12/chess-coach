@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { chapters, getChapter } from '../content'
+import { hasPractice } from '../content/practice'
 import { QUIZ_PASS, useProgress } from '../store/progress'
 import { Icon } from '../ui/icons'
 import { Silhouette, SplitEmblem } from '../ui/pieces'
@@ -49,16 +50,23 @@ export function ChapterPage() {
           {c.lessons.map((l, i) => {
             const s = p.lessons[l.id]
             return (
-              <Link key={l.id} to={`/lesson/${l.id}`} className={`lesson-row ${l === firstTodo ? 'next' : ''}`}>
-                <span className={`lesson-idx ${s ? 'done' : ''}`}>{s ? <Icon name="check" /> : i + 1}</span>
-                <span className="grow">
-                  <strong>{l.title}</strong>
-                  <span className="muted small"> · {l.steps.length} steps</span>
-                </span>
-                <span className="stars" aria-label={s ? `${s} of 3 stars` : undefined}>
-                  {s ? stars(s) : ''}
-                </span>
-              </Link>
+              <div key={l.id} className={`lesson-row ${l === firstTodo ? 'next' : ''}`}>
+                <Link to={`/lesson/${l.id}`} className="lesson-main">
+                  <span className={`lesson-idx ${s ? 'done' : ''}`}>{s ? <Icon name="check" /> : i + 1}</span>
+                  <span className="grow">
+                    <strong>{l.title}</strong>
+                    <span className="muted small"> · {l.steps.length} steps</span>
+                  </span>
+                  <span className="stars" aria-label={s ? `${s} of 3 stars` : undefined}>
+                    {s ? stars(s) : ''}
+                  </span>
+                </Link>
+                {s && hasPractice(l.id) && (
+                  <Link to={`/practice/${l.id}`} className="btn ghost small" aria-label={`Practise ${l.title}`}>
+                    Practise
+                  </Link>
+                )}
+              </div>
             )
           })}
         </div>

@@ -10,6 +10,7 @@ import { SplitEmblem } from './ui/pieces'
 const ChapterPage = lazy(() => import('./features/Chapter').then((m) => ({ default: m.ChapterPage })))
 const GlossaryPage = lazy(() => import('./features/Glossary').then((m) => ({ default: m.GlossaryPage })))
 const LessonPage = lazy(() => import('./features/Lesson').then((m) => ({ default: m.LessonPage })))
+const PracticePage = lazy(() => import('./features/Lesson').then((m) => ({ default: m.PracticePage })))
 const OpeningsPage = lazy(() => import('./features/Openings').then((m) => ({ default: m.OpeningsPage })))
 const OpeningTrainer = lazy(() => import('./features/Openings').then((m) => ({ default: m.OpeningTrainer })))
 const PlayPage = lazy(() => import('./features/Play').then((m) => ({ default: m.PlayPage })))
@@ -74,6 +75,7 @@ export default function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/chapter/:id" element={<ChapterPage />} />
             <Route path="/lesson/:id" element={<LessonPage />} />
+            <Route path="/practice/:id" element={<PracticePage />} />
             <Route path="/quiz/:id" element={<QuizPage />} />
             <Route path="/review" element={<ReviewPage />} />
             <Route path="/openings" element={<OpeningsPage />} />
