@@ -67,12 +67,19 @@ export function Board(props: BoardProps) {
   const coords = useProgress().settings.coords
   /** False while the board has no size, e.g. while React hides the old page as the next one loads. */
   const shown = useRef(true)
+  /** The position the board is created with; later changes go through the update effect below. */
+  const first = useRef({ fen, orientation, coords })
   const [shownTick, setShownTick] = useState(0)
 
   useEffect(() => {
     const host = el.current
     if (!host) return
+    // Start on the real position: without it the board begins at the initial setup and the pieces slide across.
+    const start = first.current
     const ground = Chessground(host, {
+      fen: start.fen,
+      orientation: start.orientation,
+      coordinates: start.coords,
       animation: { duration: 180 },
       highlight: { lastMove: true, check: true },
       draggable: { showGhost: true },

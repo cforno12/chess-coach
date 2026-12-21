@@ -35,13 +35,17 @@ export const chapterCards = (c: Chapter): CardStep[] =>
   c.lessons.flatMap((l) => l.steps.filter((s): s is CardStep => s.type !== 'explain'))
 export const lessonOfCard = (cardId: string) => lessonById.get(cardId.split('#')[0])
 
-/** The explanation slides that lead up to a card, oldest first: what to reread when the card stumps you. */
-export function lessonContext(cardId: string): Step[] {
+/**
+ * What to reread when a card stumps you: the lesson's steps that come before it (the whole lesson for a practice
+ * card), and which of them to open on, the most recent explanation slide.
+ */
+export function lessonContext(cardId: string): { slides: Step[]; start: number } {
   const lesson = lessonOfCard(cardId)
-  if (!lesson) return []
+  if (!lesson) return { slides: [], start: 0 }
   const at = lesson.steps.findIndex((s) => s.id === cardId)
-  const before = (at < 0 ? lesson.steps : lesson.steps.slice(0, at)).filter((s) => s.type === 'explain')
-  return before.length ? before : lesson.steps.slice(0, 1)
+  const slides = at > 0 ? lesson.steps.slice(0, at) : at === 0 ? lesson.steps.slice(0, 1) : lesson.steps
+  const lastExplain = slides.map((s) => s.type).lastIndexOf('explain')
+  return { slides, start: lastExplain >= 0 ? lastExplain : slides.length - 1 }
 }
 
 export function nextLesson(id: string): Lesson | undefined {

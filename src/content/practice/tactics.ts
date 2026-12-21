@@ -255,3 +255,98 @@ export function pinnedPiece(rng: Rng): PracticeDef {
 }
 
 
+
+/* ---------- discovered attacks ---------- */
+
+/** A white piece stands between a white rook, bishop or queen and the black king: moving it gives check. */
+function discoverySetup(rng: Rng): { p: Placement; bk: string; blocker: string; slider: string } | null {
+  const p: Placement = {}
+  const kind = pick(rng, ['R', 'B', 'Q'])
+  const [df, dr] = pick(rng, kind === 'Q' ? [...LINES.R, ...LINES.B] : LINES[kind])
+  const bk = sq(int(rng, 0, 7), int(rng, 0, 7))
+  const [kf, kr] = fr(bk)
+  const a = int(rng, 1, 3)
+  const b = a + int(rng, 1, 3)
+  if (!onBoard(kf + b * df, kr + b * dr)) return null
+  const blocker = sq(kf + a * df, kr + a * dr)
+  const slider = sq(kf + b * df, kr + b * dr)
+  p[bk] = 'k'
+  p[blocker] = pick(rng, ['N', 'N', 'B', 'R'].filter((ch) => ch !== kind))
+  p[slider] = kind
+  // Nothing else on the line between them.
+  for (let k = 1; k < b; k++) if (k !== a && p[sq(kf + k * df, kr + k * dr)]) return null
+  if (!drop(rng, p, 'K', (s) => dist(s, bk) >= 3)) return null
+  return { p, bk, blocker, slider }
+}
+
+export function discoveredCheck(rng: Rng): PracticeDef {
+  return attempt(
+    () => {
+      const d = discoverySetup(rng)
+      if (!d) return null
+      const { p, blocker, slider } = d
+      const q = drop(rng, p, 'q', (s) => dist(s, d.bk) >= 2)
+      if (!q) return null
+      for (let i = int(rng, 1, 3); i > 0; i--) drop(rng, p, pick(rng, ['p', 'p', 'n', 'b', 'P']))
+      const c = playable(p)
+      if (!c || c.inCheck()) return null
+      const moves = c.moves({ verbose: true })
+      // No mate on the board and no plain way to take the queen: the discovery has to be the point.
+      if (moves.some((m) => m.san.endsWith('#'))) return null
+      if (moves.some((m) => m.to === q && m.from !== blocker)) return null
+      if (whitePieces(p).some((s) => s !== blocker && c.isAttacked(s as Square, 'b') && !c.isAttacked(s as Square, 'w'))) return null
+      const wins = moves.filter((m) => {
+        if (m.from !== blocker || !m.san.includes('+')) return false
+        if (m.to === q) return true
+        const t = after(c, m)
+        // Whatever Black does about the check, the queen falls.
+        return t.moves({ verbose: true }).every((r) => after(t, r).moves({ verbose: true }).some((x) => x.to === q && (x.from === m.to || x.from === slider)))
+      })
+      if (wins.length < 1 || wins.length > 2) return null
+      const taker = pieceName(p[blocker])
+      return {
+        type: 'move',
+        fen: c.fen(),
+        text: `Your ${pieceName(p[slider])} on ${slider} is lined up with the black king, and only your own ${taker} is in the way. Move the ${taker} with **discovered check** so that the black queen is lost.`,
+        solution: wins.map((m) => m.san),
+        explain: `${join(wins.map((m) => m.san))}: the ${taker} steps aside and the ${pieceName(p[slider])} gives check. Black has to answer the check, and then the queen falls.`,
+      } satisfies PracticeDef
+    },
+    () => ({ type: 'move', fen: '4k3/ppp2ppp/8/1q6/4N3/8/PPP2PPP/4R1K1 w - - 0 1', text: 'Discovered check that wins the queen.', solution: ['Nc3+', 'Nd6+'] }),
+  )
+}
+
+/** Spot the piece that would uncover a check if it moved. */
+export function spotDiscovery(rng: Rng): PracticeDef {
+  return attempt(
+    () => {
+      const d = discoverySetup(rng)
+      if (!d) return null
+      const { p, blocker } = d
+      // Mostly pawns, so the position looks like a game and not a pile of bishops.
+      for (let i = int(rng, 2, 4); i > 0; i--) drop(rng, p, pick(rng, ['p', 'p', 'P', 'P', 'n', 'b']))
+      const c = playable(p)
+      if (!c || c.inCheck()) return null
+      // Exactly one white piece shields the black king from a line piece.
+      const shields = whitePieces(p).filter((s) => {
+        const q = { ...p }
+        delete q[s]
+        try {
+          return new Chess(toFen(q, 'b')).inCheck()
+        } catch {
+          return false
+        }
+      })
+      if (shields.length !== 1 || shields[0] !== blocker) return null
+      if (!c.moves({ verbose: true }).some((m) => m.from === blocker)) return null
+      return {
+        type: 'squares',
+        fen: c.fen(),
+        text: 'One of your pieces is hiding a check: if it moved, a white piece behind it would be checking the black king. Click it.',
+        answer: [blocker],
+        explain: `The ${pieceName(p[blocker])} on ${blocker}. Behind it, the ${pieceName(p[d.slider])} on ${d.slider} looks straight at the king on ${d.bk}. Wherever the ${pieceName(p[blocker])} goes, it gives a discovered check.`,
+      } satisfies PracticeDef
+    },
+    () => ({ type: 'squares', fen: '4k3/8/8/8/4N3/8/8/4R1K1 w - - 0 1', text: 'Click the piece that hides a check.', answer: ['e4'] }),
+  )
+}

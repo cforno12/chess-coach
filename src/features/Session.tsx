@@ -17,10 +17,10 @@ interface Props {
 
 /** The lesson slides that taught a card, in a panel over the session, so the card keeps its place. */
 function Reread({ cardId, onClose }: { cardId: string; onClose: () => void }) {
-  const slides = lessonContext(cardId)
+  const { slides, start } = lessonContext(cardId)
   const lesson = lessonOfCard(cardId)
-  // Open on the slide nearest the exercise; earlier ones are a step back.
-  const [k, setK] = useState(slides.length - 1)
+  // Open on the explanation nearest the exercise; the other slides are a step away either side.
+  const [k, setK] = useState(start)
   const last = k + 1 >= slides.length
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-label="Reread the lesson" data-testid="reread">

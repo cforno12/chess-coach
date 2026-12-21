@@ -1,5 +1,6 @@
 import { stepProblems } from '../validate'
 import * as b from './basics'
+import * as e from './early'
 import { openingPractice } from './lines'
 import * as m from './mates'
 import type { PracticeDef } from './pools'
@@ -106,6 +107,20 @@ const raw: Record<string, Generator> = {
   'ch11-setups': openingPractice('ch11-setups', ['kings-indian', 'dutch-leningrad', 'pirc']),
   'ch12-white': openingPractice('ch12-white', ['kings-gambit', 'danish', 'smith-morra']),
   'ch12-black': openingPractice('ch12-black', ['blackburne', 'englund-trap']),
+  'ch1-fast-mates': slots(
+    (r) => e.fastMate(r, ['scholar']),
+    (r) => e.fastMate(r, ['fool']),
+    (r) => e.fastMate(r, ['scholar-black']),
+    (r) => e.fastMate(r, ['fool-white']),
+    e.fastMate,
+    e.fastMate,
+  ),
+  'ch2-scholars': slots(e.stopScholar, (r) => e.fastMate(r, ['scholar']), e.stopScholar, (r) => e.fastMate(r, ['scholar-black']), e.stopScholar, e.stopScholar),
+  'ch9-white': slots(e.londonSetup, e.londonSetup, e.londonSetup, e.londonSetup, e.londonSetup, e.londonSetup),
+  'ch9-black': slots(e.kingsIndianSetup, e.kingsIndianSetup, e.kingsIndianSetup, e.kingsIndianSetup, e.kingsIndianSetup, e.kingsIndianSetup),
+  'ch6-fifty-material': slots(e.fiftyMoveReset, e.insufficientMaterial, e.insufficientMaterial, e.fiftyMoveReset, e.insufficientMaterial, e.insufficientMaterial),
+  'ch7-discovered': slots(t.spotDiscovery, t.discoveredCheck, t.spotDiscovery, t.discoveredCheck, t.discoveredCheck, t.discoveredCheck),
+  'ch14-cca': slots(t.hangingPiece, (r) => m.backRank(r, 'R'), t.knightFork, (r) => m.queenWithHelper(r, pick(r, ['B', 'N'] as const)), t.skewer, t.discoveredCheck),
   'ch6-stalemate': slots(m.mateOrStalemate, m.mateOrStalemate, m.mateNotStalemate, m.mateOrStalemate, m.mateOrStalemate, m.mateNotStalemate),
 }
 
