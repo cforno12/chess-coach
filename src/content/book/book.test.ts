@@ -48,6 +48,12 @@ const NO_POSITION = {
   'knights-test#6': 'Nc4 22.Nb1!',
 }
 
+/**
+ * Answers that can be read on an earlier card all the same: only learners who play 17.Bh6?? there see 17…g5, as the
+ * reason why it fails.
+ */
+const TOLD_EARLIER = ['bishops-tall-pawn-cures#5: g5']
+
 interface Text {
   html: string
   ctx: Context
@@ -168,6 +174,34 @@ describe('lessons and tests from "How to Reassess Your Chess"', () => {
 
   it('sends every missed question back to a lesson of its chapter', () => {
     for (const c of books) for (const q of c.test!.questions) expect(getLesson(q.lessonId)?.chapterId, q.lessonId).toBe(c.id)
+  })
+
+  it('never gives away the answer to an exercise on an earlier card of the lesson', () => {
+    const at = (fen: string, san: string) => `${fen.split(' ', 2).join(' ')} ${norm(san)}`
+    const spoiled: string[] = []
+    for (const l of books.flatMap((c) => c.lessons)) {
+      const told = new Set<string>()
+      for (const { id, item } of l.steps as BookStep[]) {
+        const { spine, start } = stepContext(item)
+        if (item.t === 'move') {
+          let k = start
+          for (const { ok, reply } of item.seq) {
+            for (const san of ok) if (told.has(at(spine[k], san))) spoiled.push(`${id}: ${san}`)
+            k += reply ? 2 : 1
+          }
+        }
+        for (const { html, ctx, at: fen } of texts(item)) {
+          for (const { placed } of scanText(html, ctx, fen).moves) if (placed) told.add(at(placed.from, placed.mv.san))
+        }
+        if (item.t === 'line') {
+          item.lines.forEach((variation, tab) => {
+            const own = stepContext(item, tab)
+            variation.moves.forEach((entry, i) => told.add(at(own.spine[own.start + i], splitMove(entry)[0])))
+          })
+        }
+      }
+    }
+    expect(spoiled).toEqual(TOLD_EARLIER)
   })
 
   it('finds the position of every other move in the texts', () => {
