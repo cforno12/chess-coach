@@ -153,6 +153,12 @@ function LessonPlayer({ id, practiceOnly = false, onAgain }: { id: string; pract
       <h2 className="player-title">
         <span className="overline">{chapterLabel(chapter.num)}</span>
         {lesson.title}
+        {lesson.pages && (
+          <span className="pages">
+            {lesson.n && `Imbalance ${lesson.n} of ${chapter.lessons.filter((l) => l.n).length} · `}
+            Book {lesson.pages}
+          </span>
+        )}
         {i >= practiceFrom && <span className="muted"> · Practice</span>}
       </h2>
       <StepView

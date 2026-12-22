@@ -248,7 +248,7 @@ const chapter: ChapterDef = {
           text: 'Put the checklist in order.',
           options: ['Improve my position; weaknesses; checks, captures, attacks; opponent\'s idea', 'Opponent\'s idea; checks, captures, attacks; weaknesses; improve my position', 'Checks; improve; trade queens'],
           answer: 1,
-          explain: 'That is the course. From here improvement comes from playing, solving puzzles, and reviewing your own games to see where the checklist was skipped.',
+          explain: 'The next chapters take strategy further. Improvement also comes from playing, solving puzzles, and reviewing your own games to see where the checklist was skipped.',
         },
       ],
     },

@@ -13,6 +13,8 @@ interface Props {
   summary: (correct: number, total: number, missed: CardStep[]) => ReactNode
   /** Offer "Reread the lesson" on every card. Opening it before answering counts the card as missed. */
   reread?: boolean
+  /** Don't name the lesson a card comes from, where that would give the answer away. */
+  hideLesson?: boolean
 }
 
 /** The lesson slides that taught a card, in a panel over the session, so the card keeps its place. */
@@ -57,7 +59,7 @@ function Reread({ cardId, onClose }: { cardId: string; onClose: () => void }) {
 }
 
 /** Runs a list of cards one attempt each, recording every answer for spaced repetition. */
-export function Session({ cards, title, backTo, summary, reread = false }: Props) {
+export function Session({ cards, title, backTo, summary, reread = false, hideLesson = false }: Props) {
   const [i, setI] = useState(0)
   const [correct, setCorrect] = useState(0)
   const [missed, setMissed] = useState<CardStep[]>([])
@@ -93,7 +95,7 @@ export function Session({ cards, title, backTo, summary, reread = false }: Props
       </header>
       <h2 className="player-title">
         <span className="overline">{title}</span>
-        {from && <span className="muted">From “{from.title}”</span>}
+        {from && !hideLesson && <span className="muted">From “{from.title}”</span>}
       </h2>
       <StepView
         key={`${card.id}-${i}`}

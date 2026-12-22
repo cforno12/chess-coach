@@ -1,0 +1,93 @@
+/* Lessons that follow a book: the reading panel, the exercises in it and the tools under the board. */
+
+/* board and tools: smaller than on the other pages, so that the tools under the board stay in sight */
+.stage:has(.board-tools) { --board: calc(100dvh - 240px); }
+.board-frame { position: relative; max-width: min(100%, var(--board)); margin: 0 auto; }
+.board-frame .board-wrap { max-width: 100%; }
+/* beside the board, so that the board stays where it is when the bar appears */
+.board-frame .evalbar { position: absolute; right: calc(100% + 8px); top: 0; bottom: 0; }
+/* over the board while the learner points at something in the text, so that a tap only ends that */
+.board-shield { position: absolute; inset: 0; z-index: 10; }
+.board-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px auto 0; max-width: var(--board); }
+.turn { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; font: 700 0.86rem/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.08em; color: var(--heading); }
+.turn .dot { margin: -2px 0 0; }
+.line-nav { display: inline-flex; gap: 4px; }
+.lands { order: 1; flex-basis: 100%; font-size: 0.87rem; font-weight: 600; }
+.lands span { padding: 2px 8px; margin-right: 6px; }
+.lands .land-w { background: rgb(253 203 44 / 0.5); }
+.lands .land-b { background: #3f0a06; color: #fff8ee; }
+
+/* the panel */
+.stage:has(.board-tools) .coach { max-height: calc(100dvh - 170px); }
+.book h3 { font-size: 1.16rem; }
+.book ul, .book ol { margin: 0 0 0.8em; padding-left: 1.4em; }
+.book li { margin: 3px 0; }
+.book ol.imb { columns: 2; column-gap: 28px; }
+.book .how { padding: 10px 14px; background: var(--panel-2); border: 1px solid var(--rule-soft); font-size: 0.98rem; }
+/* the book's RULE and PHILOSOPHY boxes */
+.book .rule { padding: 10px 14px; background: var(--panel-2); border: 1px solid var(--rule-soft); border-left: 4px solid var(--accent); }
+.book .rule > b:first-child { display: block; font: 700 0.8rem/1.4 var(--font-display); text-transform: uppercase; letter-spacing: 0.1em; color: var(--heading); }
+/* the three thinkers of "Planning" and "Three thinkers", each with a voice of their own */
+.vo { font-weight: 700; }
+.vo.m { color: light-dark(#4d5f70, #a9b8c8); }
+.vo.p { color: light-dark(#b3246b, #ff8fc4); }
+.vo.o { color: light-dark(#b0480f, #ffa361); }
+.book .question { font-weight: 700; margin: 14px 0 10px; }
+.book .route { cursor: pointer; outline: none; }
+.book .route.pointed, .book .route:focus-visible { background: rgb(253 203 44 / 0.22); }
+.book .note > :last-child, .book .note > div > p:last-child { margin-bottom: 0; }
+.toggles { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+
+.options.multi .opt-key { border-radius: 2px; }
+.option.off { opacity: 0.55; }
+.option.picked .opt-key { background: var(--rule); color: var(--panel); }
+
+.sort { display: flex; flex-direction: column; gap: 10px; }
+.sort-item { padding: 10px 12px 4px; border: 1.5px solid var(--rule-soft); }
+.sort-item.right { border-color: var(--good); }
+.sort-item.wrong { border-color: var(--bad); }
+.sort-item .toggles { margin: 8px 0; }
+.sort-item .why { margin-bottom: 8px; color: var(--muted); font-size: 0.95rem; }
+
+.line-moves { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 1px; max-height: 176px; overflow-y: auto; margin: 10px 0; padding: 8px 10px; border: 1px solid var(--rule-soft); background: var(--panel-2); }
+.line-moves .numbered { white-space: nowrap; }
+.line-moves .num { margin-left: 6px; font-size: 0.87rem; }
+.line-moves button { padding: 4px 6px; border: 0; background: none; color: inherit; font: 600 0.98rem/1.3 var(--font-body); cursor: pointer; }
+/* moves with a comment */
+.line-moves .said { text-decoration: underline dotted var(--accent) 2px; text-underline-offset: 4px; }
+.line-moves button:hover { background: rgb(253 203 44 / 0.45); }
+.line-moves .on, .line-moves .on:hover { background: var(--primary); color: var(--primary-ink); }
+.line-note { min-height: 5.4em; }
+
+/* what Stockfish says, set apart from what the book says */
+.engine { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule-soft); font-size: 0.95rem; }
+.engine p { margin-bottom: 0.5em; }
+.score { display: inline-block; min-width: 3.4em; padding: 1px 7px; margin: 0 4px; background: var(--heading); color: var(--panel); font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
+.reset { margin-top: 10px; }
+
+/* the result of a chapter's own test */
+.test-answers { list-style: none; margin: 22px 0; padding: 0; border: 1px solid var(--rule); background: var(--panel); text-align: left; }
+.test-answers li { display: flex; gap: 12px; padding: 11px 14px; border-top: 1px solid var(--rule-soft); }
+.test-answers li:first-child { border-top: 0; }
+.test-answers [role='img'] { flex: none; margin-top: 3px; }
+.test-answers .right [role='img'] { color: var(--good); }
+.test-answers .wrong [role='img'] { color: var(--bad); }
+.test-answers a { color: var(--heading); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 860px) {
+  .stage:has(.board-tools) { --board: 56dvh; }
+  .board-frame .evalbar { right: calc(100% + 3px); width: 8px; }
+  .stage:has(.board-tools) .coach { max-height: none; }
+}
+@media (max-width: 860px) {
+  /* the board is on top here, and this is about the move just made on it */
+  .board-first { display: flex; flex-direction: column; }
+  .board-first > .words, .board-first > .line-note { order: -1; }
+  .board-first > .words:empty { display: none; }
+  .board-first > .words .note, .board-first > .line-note { margin-top: 0; }
+}
+@media (max-width: 480px) {
+  .book ol.imb { columns: 1; }
+  .board-tools:has(.line-nav) .turn { flex-basis: 100%; }
+  .board-tools:has(.line-nav) .line-nav { margin-right: auto; }
+}

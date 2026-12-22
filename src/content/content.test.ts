@@ -1,6 +1,6 @@
 import { Chess } from 'chess.js'
 import { describe, expect, it } from 'vitest'
-import { chapters, lessons } from './index'
+import { getChapter, lessons, ownLessons } from './index'
 import { openings } from './openings'
 import { stepProblems } from './validate'
 
@@ -10,13 +10,12 @@ describe('lesson content', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  for (const c of chapters) {
-    for (const l of c.lessons) {
-      it(`ch${c.num} ${l.id}`, () => {
-        expect(l.steps.length).toBeGreaterThan(2)
-        l.steps.forEach((s, i) => expect(stepProblems(s), `${l.id}#${i}`).toEqual([]))
-      })
-    }
+  // The lessons that follow a book have a format and checks of their own: book/book.test.ts.
+  for (const l of ownLessons) {
+    it(`ch${getChapter(l.chapterId)!.num} ${l.id}`, () => {
+      expect(l.steps.length).toBeGreaterThan(2)
+      l.steps.forEach((s, i) => expect(stepProblems(s), `${l.id}#${i}`).toEqual([]))
+    })
   }
 })
 

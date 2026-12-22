@@ -3,15 +3,17 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Board, type Promo } from '../board/Board'
 import { defend } from '../content/defend'
 import { resolveStep, type Resolved } from '../content/position'
-import type { Step } from '../content/types'
+import { isBookStep } from '../content'
+import type { OwnStep, Step } from '../content/types'
 import { norm, resolve, type Token } from '../ui/notation'
 import { Notation, Rich } from '../ui/Rich'
 import { Icon } from '../ui/icons'
 import { NotationContext } from '../ui/notationContext'
 import { Silhouette } from '../ui/pieces'
 import { sound } from '../ui/sound'
+import { BookStepView } from './book/BookStepView'
 
-interface Props {
+export interface StepViewProps {
   step: Step
   /** strict: one attempt, then the answer is revealed (quiz and review). */
   strict?: boolean
@@ -27,7 +29,7 @@ interface Props {
 }
 
 /** The board as it stands once the step is solved, for review mode. */
-function solvedBoard(step: Step, base: Resolved): { chess: Chess | null; lastMove?: [string, string]; played: Move[] } {
+function solvedBoard(step: OwnStep, base: Resolved): { chess: Chess | null; lastMove?: [string, string]; played: Move[] } {
   const sans = step.type === 'move' ? [step.solution[0]] : step.type === 'sequence' ? step.line : []
   if (!base.chess || sans.length === 0) return { chess: base.chess ? new Chess(base.fen) : null, lastMove: base.lastMove, played: [] }
   const c = new Chess(base.fen)
@@ -38,13 +40,19 @@ function solvedBoard(step: Step, base: Resolved): { chess: Chess | null; lastMov
 
 type Status = 'active' | 'solved' | 'failed'
 
-export function StepView({ step, strict = false, onDone, onResult, continueLabel = 'Continue', review: answered = false, extraActions }: Props) {
-  // Decided when the step opens: a lesson marks a step as answered the moment it is solved, and that is still "Correct!".
-  const [review] = useState(answered)
+/** One step of a lesson, quiz or review: the board on one side, the coach on the other. */
+export function StepView(props: StepViewProps) {
+  const { step } = props
   // On a small screen the button that led here can be far down the page (or down the reread panel).
   useEffect(() => {
     ;(document.querySelector('.overlay') ?? window).scrollTo(0, 0)
   }, [])
+  return isBookStep(step) ? <BookStepView {...props} step={step} /> : <OwnStepView {...props} step={step} />
+}
+
+function OwnStepView({ step, strict = false, onDone, onResult, continueLabel = 'Continue', review: answered = false, extraActions }: StepViewProps & { step: OwnStep }) {
+  // Decided when the step opens: a lesson marks a step as answered the moment it is solved, and that is still "Correct!".
+  const [review] = useState(answered)
   const base = useMemo(() => resolveStep(step), [step])
   const [start] = useState(() => (review ? solvedBoard(step, base) : { chess: base.chess ? new Chess(base.fen) : null, lastMove: base.lastMove, played: [] }))
   const [chess, setChess] = useState<Chess | null>(start.chess)

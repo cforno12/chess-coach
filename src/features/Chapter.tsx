@@ -31,6 +31,8 @@ export function ChapterPage() {
   const quiz = p.quizzes[c.id]
   const passed = quiz !== undefined && quiz >= QUIZ_PASS
   const firstTodo = c.lessons.find((l) => !p.lessons[l.id])
+  /** The lessons on the ten imbalances have numbers of their own, which the texts refer to. */
+  const numbered = c.lessons.some((l) => l.n)
   return (
     <div className="page narrow">
       <Link to="/" className="back-link">
@@ -40,6 +42,11 @@ export function ChapterPage() {
         <span className="overline">{chapterLabel(c.num)}</span>
         <h1>{c.title}</h1>
         <p className="lede">{c.blurb}</p>
+        {c.pages && (
+          <p className="muted small">
+            These lessons follow <cite>How to Reassess Your Chess</cite> by Jeremy Silman (4th edition, {c.pages}).
+          </p>
+        )}
       </header>
       <section className="framed">
         <div className="frame-mark">
@@ -52,10 +59,15 @@ export function ChapterPage() {
             return (
               <div key={l.id} className={`lesson-row ${l === firstTodo ? 'next' : ''}`}>
                 <Link to={`/lesson/${l.id}`} className="lesson-main">
-                  <span className={`lesson-idx ${s ? 'done' : ''}`}>{s ? <Icon name="check" /> : i + 1}</span>
+                  <span className={`lesson-idx ${s ? 'done' : ''}`}>{s ? <Icon name="check" /> : numbered ? (l.n ?? '•') : i + 1}</span>
                   <span className="grow">
                     <strong>{l.title}</strong>
-                    <span className="muted small"> · {l.steps.length} steps</span>
+                    <span className="muted small">
+                      {' · '}
+                      {l.n && `Imbalance ${l.n} · `}
+                      {l.pages && `${l.pages} · `}
+                      {l.steps.length} steps
+                    </span>
                   </span>
                   <span className="stars" aria-label={s ? `${s} of 3 stars` : undefined}>
                     {s ? stars(s) : ''}
@@ -74,8 +86,12 @@ export function ChapterPage() {
       <Link to={`/quiz/${c.id}`} className="lesson-row quiz">
         <span className={`lesson-idx ${passed ? 'done' : ''}`}>{passed ? <Icon name="check" /> : '?'}</span>
         <span className="grow">
-          <strong>Chapter quiz</strong>
-          <span className="muted small"> · {QUIZ_PASS}% to pass and unlock the next chapter</span>
+          <strong>{c.test?.title ?? 'Chapter quiz'}</strong>
+          <span className="muted small">
+            {c.test
+              ? ` · ${c.test.pages} · ${c.test.questions.length} questions · ${QUIZ_PASS}% to pass`
+              : ` · ${QUIZ_PASS}% to pass and unlock the next chapter`}
+          </span>
         </span>
         <span className="muted">{quiz !== undefined ? `Best ${quiz}%` : ''}</span>
       </Link>

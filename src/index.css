@@ -148,6 +148,7 @@ main { min-height: calc(100dvh - 60px); }
 .btn.primary:hover { background: var(--primary-hover); }
 .btn.ghost { background: transparent; border-color: var(--rule-soft); color: var(--text); }
 .btn.ghost:hover { border-color: var(--rule); }
+.btn.on, .btn.on:hover { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
 .btn.small { padding: 6px 10px 5px; font-size: 0.8rem; }
 .btn.danger { color: var(--bad); border-color: var(--bad); }
 
@@ -277,6 +278,7 @@ main { min-height: calc(100dvh - 60px); }
 .back:hover { color: var(--heading); border-color: var(--rule); }
 .player-title { font: 700 1.05rem/1.3 var(--font-body); color: var(--text); margin: 0 0 14px; }
 .player-title .overline { display: inline; margin-right: 10px; color: var(--heading); }
+.player-title .pages { display: inline-block; margin-left: 10px; font-size: 0.87rem; font-weight: 400; color: var(--muted); }
 .stage { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); gap: 26px; align-items: start; }
 .stage-board { min-width: 0; }
 .stage-board.with-eval { display: flex; gap: 10px; }
@@ -288,6 +290,7 @@ main { min-height: calc(100dvh - 60px); }
 .coach-text { padding: 20px 24px; overflow-y: auto; flex: 1; font-size: 1.05rem; line-height: 1.62; }
 .coach-actions { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--rule-soft); }
 .coach-actions.wrap { flex-wrap: wrap; align-items: center; }
+.coach-actions:not(:has(button)) { display: none; }
 .actions-left { display: flex; gap: 10px; margin-right: auto; }
 /* "White to move", with a red arrow pointing at the board, as a book caption points at its diagram */
 .to-move { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font: 700 0.86rem/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.08em; color: var(--heading); }
@@ -295,8 +298,8 @@ main { min-height: calc(100dvh - 60px); }
 .to-move .dot { margin-top: -2px; }
 /* squares and moves in coach text that light up on the board */
 .coord { text-decoration: underline dotted var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; cursor: pointer; outline: none; }
-.coord:hover, .coord:focus-visible { background: rgb(253 203 44 / 0.45); text-decoration-color: var(--heading); }
-:root[data-theme='dark'] .coord:hover, :root[data-theme='dark'] .coord:focus-visible { background: rgb(253 203 44 / 0.22); }
+.coord:hover, .coord:focus-visible, .coord.pointed { background: rgb(253 203 44 / 0.45); text-decoration-color: var(--heading); }
+:root[data-theme='dark'] :is(.coord:hover, .coord:focus-visible, .coord.pointed) { background: rgb(253 203 44 / 0.22); }
 /* notes: framed boxes like a book's tip and summary boxes */
 .note { padding: 12px 14px; margin: 12px 0; background: var(--panel-2); border: 1px solid var(--rule-soft); border-left: 4px solid var(--rule); }
 .note p:last-child { margin-bottom: 0; }
@@ -381,6 +384,7 @@ main { min-height: calc(100dvh - 60px); }
   .coach { min-height: 0; max-height: none; }
   .coach-actions { position: sticky; bottom: 0; background: var(--panel); }
   .to-move::before { content: '↑'; }
+  .player-title .pages { display: block; margin-left: 0; }
   .nav { padding: 0 10px; gap: 8px; }
   .wordmark { display: none; }
   .nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

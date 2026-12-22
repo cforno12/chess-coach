@@ -2,7 +2,7 @@ import { Chess } from 'chess.js'
 import { createRequire } from 'node:module'
 import { afterAll, describe, expect, it } from 'vitest'
 import { defend } from '../src/content/defend'
-import { lessons, poolCards } from '../src/content/index'
+import { ownLessons, poolCards } from '../src/content/index'
 import { resolveStep } from '../src/content/position'
 import { generators } from '../src/content/practice/generators'
 import { seeded } from '../src/content/practice/random'
@@ -62,14 +62,14 @@ const DEPTH = 14
 const TOLERANCE = 1.5
 const WINNING = 400
 
-/** Every exercise a learner can meet: lesson steps, hand-written practice, and a fixed sample of generated practice. */
+/** Every exercise written for this app: lesson steps, hand-written practice, and a fixed sample of generated practice. */
 const SAMPLES = 4
 const generated: [string, StepDef][] = Object.entries(generators).flatMap(([id, gen]) => {
   const rng = seeded(id.length * 31 + 7)
   return Array.from({ length: SAMPLES * 6 }, (_, k) => [`${id}#g${k}`, gen(rng, k % 6)] as [string, StepDef])
 })
 const exercises: [string, StepDef][] = [
-  ...lessons.flatMap((l) => l.steps.map((s) => [s.id, s] as [string, StepDef])),
+  ...ownLessons.flatMap((l) => l.steps.map((s) => [s.id, s] as [string, StepDef])),
   ...Object.values(poolCards).flatMap((cards) => cards.map((s) => [s.id, s] as [string, StepDef])),
   ...generated,
 ]

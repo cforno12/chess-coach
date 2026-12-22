@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { chapterCards, chapters, getChapter, lessonOfCard } from '../content'
+import { chapterCards, chapters, getChapter, isBookStep, lessonOfCard, testCards } from '../content'
+import type { CardStep } from '../content/types'
 import { actions, QUIZ_PASS } from '../store/progress'
+import { Icon } from '../ui/icons'
 import { Seal, SplitEmblem } from '../ui/pieces'
 import { shuffle } from '../ui/util'
 import { Session } from './Session'
@@ -13,12 +15,13 @@ export function QuizPage() {
   const [round, setRound] = useState(0)
   const chapter = getChapter(id)
   const cards = useMemo(
-    () => (chapter ? shuffle(chapterCards(chapter)).slice(0, QUIZ_SIZE) : []),
+    () => (chapter ? (testCards(chapter) ?? shuffle(chapterCards(chapter)).slice(0, QUIZ_SIZE)) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [chapter, round],
   )
   if (!chapter) return <p className="page">Quiz not found.</p>
   const next = chapters[chapters.indexOf(chapter) + 1]
+  const { test } = chapter
 
   return (
     <Session
@@ -26,16 +29,49 @@ export function QuizPage() {
       cards={cards}
       title={`Quiz · ${chapter.title}`}
       backTo={`/chapter/${chapter.id}`}
+      hideLesson={!!test}
       summary={(correct, total, missed) => {
         const score = Math.round((correct / total) * 100)
         const passed = score >= QUIZ_PASS
-        return <QuizResult {...{ score, passed, correct, total }} chapterId={chapter.id} nextId={next?.id} missed={missed.map((m) => lessonOfCard(m.id)?.title ?? '')} onRetry={() => setRound(round + 1)} />
+        return (
+          <QuizResult {...{ score, passed, correct, total }} label={test?.title} chapterId={chapter.id} nextId={next?.id} missed={missed.map((m) => lessonOfCard(m.id)?.title ?? '')} onRetry={() => setRound(round + 1)}>
+            {test && (
+              <>
+                <p>{passed ? test.pass : 'Review the lessons linked below, then retake the test.'}</p>
+                <TestAnswers cards={cards} missed={missed} />
+              </>
+            )}
+          </QuizResult>
+        )
       }}
     />
   )
 }
 
-function QuizResult(p: { score: number; passed: boolean; correct: number; total: number; chapterId: string; nextId?: string; missed: string[]; onRetry: () => void }) {
+/** Every question of a chapter's own test, with the way back to the lesson behind each miss. */
+function TestAnswers({ cards, missed }: { cards: CardStep[]; missed: CardStep[] }) {
+  return (
+    <ol className="test-answers">
+      {cards.map((card) => {
+        const wrong = missed.includes(card)
+        const lesson = lessonOfCard(card.id)!
+        return (
+          <li key={card.id} className={wrong ? 'wrong' : 'right'}>
+            <span role="img" aria-label={wrong ? 'Missed' : 'Right'}>
+              <Icon name={wrong ? 'cross' : 'check'} />
+            </span>
+            <div>
+              <span dangerouslySetInnerHTML={{ __html: isBookStep(card) ? card.item.q : card.text }} />{' '}
+              {wrong && <Link to={`/lesson/${lesson.id}`}>Review: {lesson.title}</Link>}
+            </div>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+function QuizResult(p: { score: number; passed: boolean; correct: number; total: number; label?: string; chapterId: string; nextId?: string; missed: string[]; onRetry: () => void; children?: ReactNode }) {
   // Record once when the result screen appears.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -50,14 +86,15 @@ function QuizResult(p: { score: number; passed: boolean; correct: number; total:
           <span>{p.passed ? 'Passed' : 'Not yet'}</span>
         </Seal>
       </div>
-      <span className="overline">Chapter quiz</span>
+      <span className="overline">{p.label ?? 'Chapter quiz'}</span>
       <h1>{p.score}%</h1>
       <p>
         {p.correct} of {p.total} correct. {p.passed ? 'Quiz passed!' : `You need ${QUIZ_PASS}% to pass.`}
       </p>
+      {p.children}
       {weak.length > 0 && (
         <p className="muted">
-          Worth another look: {weak.join(', ')}. Missed questions come back tomorrow in Review.
+          {!p.children && `Worth another look: ${weak.join(', ')}. `}Missed questions come back tomorrow in Review.
         </p>
       )}
       <div className="row center">

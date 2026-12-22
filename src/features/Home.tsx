@@ -12,7 +12,8 @@ import { chapterDone, chapterLabel, isUnlocked } from '../ui/util'
 const parts: { label: string; level: string; sub: string; piece: PieceName }[] = [
   { label: 'The Basics', level: 'Start here', sub: 'The board, the pieces, the rules', piece: 'pawn' },
   { label: 'Part One', level: '0–800 Elo', sub: 'Beginner', piece: 'knight' },
-  { label: 'Part Two', level: '800–1200 Elo', sub: 'Intermediate', piece: 'king' },
+  { label: 'Part Two', level: '800–1800 Elo', sub: 'Intermediate', piece: 'king' },
+  { label: 'Part Three', level: '1800+ Elo', sub: 'Advanced', piece: 'queen' },
 ]
 
 function PartBanner({ part }: { part: number }) {
@@ -91,7 +92,7 @@ export function HomePage() {
         )}
       </section>
 
-      {[0, 1, 2].map((part) => (
+      {parts.map((_, part) => (
         <section key={part}>
           <PartBanner part={part} />
           <div className="cards">
@@ -144,7 +145,8 @@ export function HomePage() {
         <Silhouette piece="rook" />
       </div>
       <p className="muted small center">
-        Chapters unlock when you pass the previous quiz ({QUIZ_PASS}%). You can open everything from the Progress page.
+        Chapters unlock when you pass the previous quiz ({QUIZ_PASS}%). Chapters 16 to 18 are always open, and you can open
+        everything from the Progress page.
       </p>
     </div>
   )

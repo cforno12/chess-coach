@@ -29,6 +29,8 @@ export interface BoardProps {
   squareClasses?: Record<string, string>
   /** What the learner is pointing at in the coach text: an arrow for a move, tinted squares for coordinates. */
   hover?: { arrow?: [string, string]; squares: string[] }
+  /** The position is not the current one: it only stays while the learner points at a move that belongs there. */
+  preview?: boolean
 }
 
 export function toShapes(specs: ShapeSpec[] = []): DrawShape[] {
@@ -56,7 +58,7 @@ function legalDests(chess: Chess): Map<Key, Key[]> {
 }
 
 export function Board(props: BoardProps) {
-  const { fen, orientation = 'white', lastMove, chess, movable, onMove, onSquare, shapes, squareClasses, hover } = props
+  const { fen, orientation = 'white', lastMove, chess, movable, onMove, onSquare, shapes, squareClasses, hover, preview = false } = props
   const el = useRef<HTMLDivElement>(null)
   const api = useRef<Api | null>(null)
   const cb = useRef({ onMove, onSquare, chess })
@@ -70,6 +72,7 @@ export function Board(props: BoardProps) {
   /** The position the board is created with; later changes go through the update effect below. */
   const first = useRef({ fen, orientation, coords })
   const [shownTick, setShownTick] = useState(0)
+  const wasPreview = useRef(false)
 
   useEffect(() => {
     const host = el.current
@@ -91,6 +94,10 @@ export function Board(props: BoardProps) {
           green: { key: 'g', color: '#e29d3e', opacity: 0.95, lineWidth: 10 },
           red: { key: 'r', color: '#d9452a', opacity: 0.9, lineWidth: 10 },
           blue: { key: 'b', color: '#2f5f8f', opacity: 0.85, lineWidth: 10 },
+          // The book lessons use green, red, blue and yellow side by side, so theirs are further apart.
+          bookGreen: { key: 'bg', color: '#1f9d4d', opacity: 1, lineWidth: 10 },
+          bookBlue: { key: 'bb', color: '#2f55d4', opacity: 1, lineWidth: 10 },
+          bookYellow: { key: 'by', color: '#f5b916', opacity: 1, lineWidth: 10 },
           hover: { key: 'hv', color: '#3f0a06', opacity: 0.72, lineWidth: 12 },
         } as never,
       },
@@ -144,6 +151,8 @@ export function Board(props: BoardProps) {
       coordinates: coords,
       turnColor: turn,
       lastMove: lastMove as Key[] | undefined,
+      // A preview comes and goes at once: sliding pieces would look like moves being played.
+      animation: { enabled: !preview && !wasPreview.current },
       check: chess?.inCheck() ? turn : false,
       selected: undefined,
       movable: {
@@ -152,8 +161,9 @@ export function Board(props: BoardProps) {
         dests: canMove ? legalDests(chess!) : new Map(),
       },
     }
+    wasPreview.current = preview
     api.current?.set(config)
-  }, [fen, orientation, lastMove, chess, movable, pending, tick, coords])
+  }, [fen, orientation, lastMove, chess, movable, pending, tick, coords, preview])
 
   // Tints and arrows live in their own effect so that hovering the text never resets the position or a selected piece.
   useEffect(() => {
@@ -174,8 +184,9 @@ export function Board(props: BoardProps) {
   const promoColor = pending && pending.to[1] === '8' ? 'white' : 'black'
 
   return (
-    <div className="board-wrap">
+    <div className={`board-wrap ${preview ? 'preview' : ''}`}>
       <div ref={el} className="cg-board-host" data-testid="board" data-fen={fen} />
+      {preview && <span className="preview-tag">Preview</span>}
       {pending && (
         <div className="promo-backdrop" onClick={() => choose(null)}>
           <div className="promo" role="dialog" aria-label="Choose promotion piece" onClick={(e) => e.stopPropagation()}>

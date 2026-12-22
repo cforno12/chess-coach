@@ -14,9 +14,9 @@ export function chapterDone(c: Chapter, p: Progress): number {
   return c.lessons.filter((l) => p.lessons[l.id]).length
 }
 
-/** A chapter opens once the previous chapter's quiz is passed (or everything is unlocked). */
+/** A chapter opens once the previous chapter's quiz is passed (or everything is unlocked), unless it is always open. */
 export function isUnlocked(chapters: Chapter[], index: number, p: Progress): boolean {
-  if (index === 0 || p.settings.unlockAll) return true
+  if (index === 0 || chapters[index].open || p.settings.unlockAll) return true
   return (p.quizzes[chapters[index - 1].id] ?? 0) >= QUIZ_PASS
 }
 

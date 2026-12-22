@@ -1,0 +1,181 @@
+import { Chess } from 'chess.js'
+import { describe, expect, it } from 'vitest'
+import { norm } from '../../ui/notation'
+import { chapters, getLesson, testCards } from '../index'
+import type { BookStep } from '../types'
+import { playSan, scanText, splitMove, stepContext, type Context } from './movetext'
+import type { BookItem, Drawing } from './types'
+
+const books = chapters.filter((c) => c.test)
+/** Every step of the book lessons and tests. */
+const steps = books.flatMap((c) => [...c.lessons.flatMap((l) => l.steps), ...testCards(c)!]) as BookStep[]
+
+const SQUARE = /^[a-h][1-8]$/
+/** The markup the texts may use. Anything else in angle brackets, and any entity, is a slip. */
+const MARKUP = /<\/?(?:p|b|i|ol|ul|li)>|<br>|<p class="(?:how|rule)">|<ol class="(?:imb|steps3)">|<b class="vo [mpo]">/g
+
+/**
+ * Moves in the texts that can't be shown on the board, because they were played before the diagram or never could be.
+ * They stay plain text. A new one is often a typo, or a FEN without the book's move number.
+ */
+const NO_POSITION = {
+  'imbalances-pawn-structure#2': '2.b8=Q',
+  'imbalances-development#2': '6…Nf6?! 6…e6 6…a6 7.e5!',
+  'imbalances-initiative#0': '1.Nh4 2.Ng6',
+  'imbalances-initiative#1': 'Qxc5',
+  'imbalances-initiative#2': '…Qxf2+',
+  'imbalances-planning#1': 'Bd6 Re6 Ne4',
+  'imbalances-three-thinkers#2': '4…Nxc6',
+  'imbalances-three-thinkers#6': '…e5 …e4',
+  'imbalances-talk-to-the-board#1': '…g6',
+  'imbalances-talk-to-the-board#3': 'Qh6+',
+  'imbalances-talk-to-the-board#4': 'Qh8+ Qf6',
+  'imbalances-talk-to-the-board#8': 'Bf4',
+  'bishops-useful-bishop#4': '…Bb5 …Ba4',
+  'bishops-tall-pawn#4': '…Bxh4',
+  'bishops-tall-pawn-cures#1': '13…Re8 Bh6 13…Re8',
+  'bishops-tall-pawn-cures#5': '17.Bh6??',
+  'bishops-tall-pawn-cures#7': '11.Bc1 17.f6',
+  'bishops-opposite-bishops#1': '…Bxh5',
+  'bishops-opposite-bishops#4': '34.Nxe5 Kd6 34.Kc4',
+  'bishops-test#0': '3.Nxf6+ Nxf6 4.Bg5',
+  'bishops-test#1': '30.Bg4? Bxf2! 31.Qe2',
+  'knights-knight-ranks#6': 'Rd6',
+  'knights-knight-posts#0': 'Nf6+',
+  'knights-knight-posts#4': '…Nb4',
+  'knights-knight-posts#10': '21.Qxa8 Nf7+ Qxa8',
+  'knights-anti-knight#8': '…Nf7',
+  'knights-test#6': 'Nc4 22.Nb1!',
+}
+
+interface Text {
+  html: string
+  ctx: Context
+  /** The position it is read in. */
+  at: string
+}
+
+/** Every text of a step in which moves and squares can be pointed at, read the way BookPlayer reads it. */
+function texts(item: BookItem): Text[] {
+  const ctx = stepContext(item)
+  const { spine, start } = ctx
+  const out: Text[] = []
+  const add = (at: string, ...html: (string | undefined)[]) => out.push(...html.filter((h) => !!h).map((h) => ({ html: h!, ctx, at })))
+  const here = spine[start]
+  add(here, item.body, ...(item.views ?? []).map((v) => v.text))
+  add(spine.at(-1)!, item.after?.text)
+  if ('q' in item) add(here, item.q)
+  if (item.t === 'choice') add(here, ...item.opts.flatMap((o) => [o.x, o.fb]))
+  if (item.t === 'sort') add(here, ...item.items.flatMap(([text, , why]) => [text, why]))
+  if (item.t === 'square') add(here, item.nudge, ...Object.values(item.near ?? {}))
+  if (item.t === 'line') {
+    item.lines.forEach((l, tab) => {
+      const own = stepContext(item, tab)
+      l.moves.forEach((entry, i) => {
+        const [, html] = splitMove(entry)
+        if (html) out.push({ html, ctx: own, at: own.spine[start + i + 1] })
+      })
+    })
+  }
+  if (item.t === 'move') {
+    let k = start
+    for (const { hints = [], okfb = {}, alt = {}, wrong = {}, say, reply } of item.seq) {
+      add(spine[k], item.nudge, ...hints, ...Object.values(alt), ...Object.values(wrong).map((w) => w.fb))
+      add(spine[k + 1], say, ...Object.values(okfb))
+      k += reply ? 2 : 1
+    }
+  }
+  return out
+}
+
+/** Everything wrong with a step: illegal positions and moves, bad squares, stray markup. Empty when it is sound. */
+function problems(item: BookItem): string[] {
+  const out: string[] = []
+  const need = (ok: unknown, message: string) => {
+    if (!ok) out.push(message)
+  }
+  const unique = (names: string[], what: string) => need(new Set(names).size === names.length, `${what} appear twice: ${names.join(', ')}`)
+  const plain = (text: string | undefined) => need(!text || !/[<>&]/.test(text), `"${text}" is shown as it is, without markup`)
+  const drawing = ({ arrows = [], marks = {} }: Drawing, where: string) => {
+    for (const sq of [...arrows.flatMap(([from, to]) => [from, to]), ...Object.keys(marks)]) need(SQUARE.test(sq), `${where}: ${sq} is not a square`)
+  }
+
+  const g = new Chess(item.fen)
+  for (const san of item.pre ?? []) need(playSan(g, san), `pre: ${san} is illegal`)
+  drawing(item, 'step')
+  if (item.after) drawing(item.after, 'after')
+  for (const v of item.views ?? []) drawing(v, `view "${v.label}"`)
+  unique((item.views ?? []).map((v) => v.label), 'views')
+  for (const text of [item.title, ...(item.views ?? []).map((v) => v.label)]) plain(text)
+  for (const { html } of texts(item)) need(!/[<>&]/.test(html.replace(MARKUP, '')), `unknown markup in "${html}"`)
+
+  if (item.t === 'line') {
+    for (const { name, moves } of item.lines) {
+      plain(name)
+      need(name || item.lines.length === 1, 'several variations need names')
+      const c = new Chess(g.fen())
+      for (const entry of moves) need(playSan(c, splitMove(entry)[0]), `${name ?? 'line'}: ${splitMove(entry)[0]} is illegal`)
+    }
+  }
+  if (item.t === 'choice') {
+    const right = item.opts.filter((o) => o.ok).length
+    need(item.multi ? right : right === 1, `${right} right answers`)
+    need(item.opts.length <= 8, 'more options than letters')
+  }
+  if (item.t === 'square') for (const sq of [...item.ok, ...Object.keys(item.near ?? {})]) need(SQUARE.test(sq), `${sq} is not a square`)
+  if (item.t === 'sort') {
+    unique(item.bins, 'bins')
+    item.bins.forEach(plain)
+    for (const [text, bin] of item.items) need(item.bins[bin], `"${text}" has no bin`)
+  }
+  if (item.t === 'move') {
+    for (const { ok, okfb = {}, alt = {}, wrong = {}, reply } of item.seq) {
+      const legal = g.moves().map(norm)
+      const named = [...ok, ...Object.keys(alt), ...Object.keys(wrong)].map(norm)
+      // The learner's move is compared with these, so they have to be written as chess.js writes them.
+      for (const san of named) need(legal.includes(san), `${san} is illegal, or written differently: ${legal.join(' ')}`)
+      unique(named, 'moves')
+      for (const san of Object.keys(okfb)) need(ok.includes(san), `okfb: ${san} is not an accepted move`)
+      for (const [san, { line = [san] }] of Object.entries(wrong)) {
+        need(norm(line[0]) === norm(san), `the refutation of ${san} starts with ${line[0]}`)
+        const c = new Chess(g.fen())
+        for (const m of line) need(playSan(c, m), `refutation of ${san}: ${m} is illegal`)
+      }
+      for (const san of ok) {
+        const c = new Chess(g.fen())
+        need(playSan(c, san) && c.isCheckmate() === san.includes('#'), `${san}: is it mate or not?`)
+      }
+      playSan(g, ok[0])
+      if (reply) need(playSan(g, reply), `reply ${reply} is illegal`)
+    }
+  }
+  return out
+}
+
+describe('lessons and tests from "How to Reassess Your Chess"', () => {
+  it('has everything that was imported', () => {
+    const size = books.map((c) => [c.id, c.lessons.length, c.lessons.flatMap((l) => l.steps).length, c.test!.questions.length])
+    expect(size).toEqual([
+      ['imbalances', 14, 74, 15],
+      ['bishops', 6, 42, 7],
+      ['knights', 6, 46, 9],
+    ])
+  })
+
+  it.each(steps.map((s) => [s.id, s.item] as const))('%s', (_, item) => {
+    expect(problems(item)).toEqual([])
+  })
+
+  it('sends every missed question back to a lesson of its chapter', () => {
+    for (const c of books) for (const q of c.test!.questions) expect(getLesson(q.lessonId)?.chapterId, q.lessonId).toBe(c.id)
+  })
+
+  it('finds the position of every other move in the texts', () => {
+    const unplaced: Record<string, string> = {}
+    for (const { id, item } of steps) {
+      const left = texts(item).flatMap(({ html, ctx, at }) => scanText(html, ctx, at).moves.filter((m) => !m.placed))
+      if (left.length) unplaced[id] = left.map((m) => m.text).join(' ')
+    }
+    expect(unplaced).toEqual(NO_POSITION)
+  })
+})

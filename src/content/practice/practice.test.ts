@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { lessons, poolCards } from '../index'
+import { ownLessons, poolCards } from '../index'
 import { stepProblems } from '../validate'
 import { generators } from './generators'
 import { hasPractice, practiceRound, ROUND_SIZE } from './index'
@@ -10,7 +10,7 @@ import { matingFirstMoves } from './variants'
 
 describe('generated practice', () => {
   it('only names real lessons', () => {
-    const ids = new Set(lessons.map((l) => l.id))
+    const ids = new Set(ownLessons.map((l) => l.id))
     for (const id of [...Object.keys(generators), ...Object.keys(pools)]) expect(ids, id).toContain(id)
   })
 
@@ -42,8 +42,8 @@ describe('generated practice', () => {
 })
 
 describe('coverage', () => {
-  it('every lesson ends with a practice round', () => {
-    expect(lessons.filter((l) => !hasPractice(l.id)).map((l) => l.id)).toEqual([])
+  it('every lesson written for this app ends with a practice round', () => {
+    expect(ownLessons.filter((l) => !hasPractice(l.id)).map((l) => l.id)).toEqual([])
   })
 })
 

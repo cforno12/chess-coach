@@ -9,6 +9,8 @@ const DIST = path.join(__dirname, '..', 'dist')
 const BASE = '/chess-coach/'
 const SHOTS = path.join(__dirname, 'shots')
 const key = JSON.parse(fs.readFileSync(path.join(__dirname, '.answers.json'), 'utf8'))
+const tools = require('./tools.cjs')
+const bookTests = require('./book.cjs')
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.json': 'application/json' }
 
 function serve() {
@@ -55,49 +57,15 @@ async function main() {
   const errors = []
   // Each error is tagged with the test that was running, so a failure says where it came from.
   const err = (msg) => errors.push(`[${current}] ${msg}`)
-  page.on('pageerror', (e) => err('pageerror: ' + e.message))
-  page.on('console', (m) => m.type() === 'error' && err('console: ' + m.text()))
-  page.on('requestfailed', (r) => err('requestfailed: ' + r.url()))
-  page.on('response', (r) => r.status() >= 400 && err(`http ${r.status()}: ${r.url()}`))
+  const watch = (p) => {
+    p.on('pageerror', (e) => err('pageerror: ' + e.message))
+    p.on('console', (m) => m.type() === 'error' && err('console: ' + m.text()))
+    p.on('requestfailed', (r) => err('requestfailed: ' + r.url()))
+    p.on('response', (r) => r.status() >= 400 && err(`http ${r.status()}: ${r.url()}`))
+  }
+  watch(page)
 
-  const go = (hash) => page.goto(root + '#' + hash)
-  const coach = page.locator('[data-testid=coach]')
-  const shot = (name) => page.screenshot({ path: path.join(SHOTS, name + '.png') })
-
-  async function xy(square, orientation) {
-    const box = await page.locator('cg-board').boundingBox()
-    const size = box.width / 8
-    let f = square.charCodeAt(0) - 97
-    let r = 8 - Number(square[1])
-    if (orientation === 'black') {
-      f = 7 - f
-      r = 7 - r
-    }
-    return [box.x + (f + 0.5) * size, box.y + (r + 0.5) * size]
-  }
-  async function drag(from, to, orientation = 'white') {
-    const [x1, y1] = await xy(from, orientation)
-    const [x2, y2] = await xy(to, orientation)
-    await page.mouse.move(x1, y1)
-    await page.mouse.down()
-    await page.mouse.move((x1 + x2) / 2, (y1 + y2) / 2, { steps: 3 })
-    await page.mouse.move(x2, y2, { steps: 3 })
-    await page.mouse.up()
-  }
-  async function clickSquare(sq, orientation = 'white') {
-    const [x, y] = await xy(sq, orientation)
-    await page.mouse.click(x, y)
-  }
-  const fen = () => page.locator('[data-testid=board]').getAttribute('data-fen')
-  async function waitFenChange(prev) {
-    await page.waitForFunction((p) => document.querySelector('[data-testid=board]')?.getAttribute('data-fen') !== p, prev, { timeout: 8000 })
-  }
-  async function play(m, orientation) {
-    const before = await fen()
-    await drag(m.from, m.to, orientation)
-    if (m.promotion) await page.locator('.promo-btn').first().click()
-    await waitFenChange(before)
-  }
+  const { go, coach, shot, drag, clickSquare, fen, play, still, next, onStep, store, makeDue } = tools(page, root, SHOTS)
 
   /** Answers the step on screen. `wrong` deliberately misses it where possible. */
   async function answer({ wrong = false } = {}) {
@@ -115,7 +83,7 @@ async function main() {
       await page.getByRole('button', { name: 'Check' }).click()
     } else if (a.type === 'move' || a.type === 'sequence') {
       for (let i = 0; i < a.moves.length; i++) {
-        await page.waitForFunction(() => document.querySelector('cg-board piece') && !document.querySelector('cg-board piece.anim'))
+        await still()
         if (i > 0) await page.waitForTimeout(650) // opponent's scripted reply
         await play(a.moves[i], a.orientation)
       }
@@ -123,7 +91,6 @@ async function main() {
     if (a.type !== 'explain' && a.type !== 'drill') await page.waitForSelector('[data-testid=result]')
     return a
   }
-  const next = () => page.locator('.coach-actions .btn.primary').click()
 
   async function completeLesson(id, { stopAt } = {}) {
     await go('/lesson/' + id)
@@ -141,15 +108,13 @@ async function main() {
     const l = key.lessons.find((x) => x.id === id)
     return l.practice.length ? [...l.steps, id + '#practice', ...l.practice] : l.steps
   }
-  const onStep = (sid) => page.waitForFunction((s) => document.querySelector('[data-testid=coach]')?.getAttribute('data-step-id') === s, sid)
-  const store = () => page.evaluate(() => JSON.parse(localStorage.getItem('chess-coach-progress-v1')))
 
   console.log('Browser tests at ' + root)
 
   await test('home page loads under a sub-path', async () => {
     await page.goto(root)
     await page.waitForSelector('[data-testid=chapter-basics]')
-    assert((await page.locator('.card').count()) === 16, 'expected 16 chapter cards')
+    assert((await page.locator('.card').count()) === 19, 'expected 19 chapter cards')
     assert(await page.locator('[data-testid=chapter-ch1]').evaluate((e) => e.classList.contains('locked')), 'chapter 1 should start locked')
     await shot('01-home')
   })
@@ -303,14 +268,7 @@ async function main() {
   })
 
   await test('review: due cards are served and rescheduled', async () => {
-    // make every learned card due today
-    await page.evaluate(() => {
-      const k = 'chess-coach-progress-v1'
-      const p = JSON.parse(localStorage.getItem(k))
-      for (const c of Object.values(p.cards)) c.due = '2000-01-01'
-      localStorage.setItem(k, JSON.stringify(p))
-    })
-    await page.reload()
+    await makeDue()
     await go('/review')
     await page.getByRole('button', { name: /Start review/ }).click()
     const before = await store()
@@ -445,6 +403,8 @@ async function main() {
     await answer()
     assert((await coach.locator('.coord').count()) > 0, 'notation should be hoverable once answered')
   })
+
+  await bookTests({ browser, root, key, test, assert, watch, shots: SHOTS })
 
   await test('no console errors or failed requests', async () => {
     assert(errors.length === 0, errors.slice(0, 5).join(' | '))

@@ -1,3 +1,5 @@
+import type { BookPage, BookQuestion } from './book/types'
+
 export type Brush = 'green' | 'red' | 'blue' | 'yellow'
 /** "e2e4" draws an arrow, "e4" a circle. Optional ":brush" suffix, e.g. "e2e4:red". */
 export type ShapeSpec = string
@@ -59,27 +61,66 @@ export interface DrillStep extends Base {
   explain?: string
 }
 
+/** The step kinds of the lessons written for this app. */
 export type StepDef = ExplainStep | MoveStep | SequenceStep | SquaresStep | ChoiceStep | DrillStep
-export type Step = StepDef & { id: string }
-export type CardStep = Exclude<Step, { type: 'explain' }>
+
+/** A page of a book lesson, to read or step through. Like `explain`, it is never a review card. */
+export interface BookPageStep {
+  type: 'book-page'
+  item: BookPage
+}
+/** A question of a book lesson or test. */
+export interface BookQuestionStep {
+  type: 'book'
+  item: BookQuestion
+}
+export type BookStepDef = BookPageStep | BookQuestionStep
+
+export type OwnStep = StepDef & { id: string }
+export type BookStep = BookStepDef & { id: string }
+export type Step = OwnStep | BookStep
+/** The steps that become review cards: everything there is something to answer in. */
+export type OwnCard = Exclude<OwnStep, { type: 'explain' }>
+export type BookCard = BookQuestionStep & { id: string }
+export type CardStep = OwnCard | BookCard
 
 export interface LessonDef {
   id: string
   title: string
-  steps: StepDef[]
+  steps: (StepDef | BookStepDef)[]
+  /** Book pages a book lesson covers, e.g. "pp. 5–6". */
+  pages?: string
+  /** Which of the ten imbalances the lesson is about. */
+  n?: number
 }
 export interface ChapterDef {
   id: string
   /** 0 = intro module. */
   num: number
-  part: 0 | 1 | 2
+  part: 0 | 1 | 2 | 3
   title: string
   blurb: string
   lessons: LessonDef[]
+  /** Set on chapters that follow "How to Reassess Your Chess": the pages of the book they cover. */
+  pages?: string
+  /** Open from the start, without passing the previous chapter's quiz. */
+  open?: true
+  /** The book's own test, taken in order. Without one, the quiz draws on the exercises of the chapter's lessons. */
+  test?: {
+    title: string
+    pages: string
+    pass: string
+    /** Each question with the lesson it goes back to. */
+    questions: { lessonId: string; step: BookQuestionStep }[]
+  }
 }
 export interface Lesson extends Omit<LessonDef, 'steps'> {
   chapterId: string
   steps: Step[]
+}
+/** A lesson written for this app. */
+export interface OwnLesson extends Lesson {
+  steps: OwnStep[]
 }
 export interface Chapter extends Omit<ChapterDef, 'lessons'> {
   lessons: Lesson[]
