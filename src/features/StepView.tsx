@@ -2,7 +2,7 @@ import { Chess, type Move } from 'chess.js'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Board, type Promo } from '../board/Board'
 import { defend } from '../content/defend'
-import { resolveStep, type Resolved } from '../content/position'
+import { resolveStep, splitShapes, type Resolved } from '../content/position'
 import { isBookStep } from '../content'
 import type { OwnStep, Step } from '../content/types'
 import { norm, resolve, type Token } from '../ui/notation'
@@ -233,7 +233,8 @@ function OwnStepView({ step, strict = false, onDone, onResult, continueLabel = '
   const done = status !== 'active'
   const explain = 'explain' in step ? step.explain : undefined
   const hintText = 'hint' in step ? step.hint : undefined
-  const shapes = reveal.length ? reveal : done && interactive ? [] : step.shapes
+  const arrows = useMemo(() => splitShapes(step), [step])
+  const shapes = reveal.length ? reveal : done && interactive ? arrows.after : arrows.before
 
   // Notation in the text lights up on the board, but only once the step is answered so it never gives the answer away.
   const history = useMemo(() => [...(base.chess?.history({ verbose: true }) ?? []), ...played], [base, played])

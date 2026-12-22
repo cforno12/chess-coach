@@ -43,10 +43,10 @@ const chapter: ChapterDef = {
         {
           type: 'sequence',
           fen: 'r4rk1/ppp2p1p/6p1/8/8/5Q2/PPP2PPP/2B3K1 w - - 0 1',
-          text: 'Black is a rook ahead, but it does not matter. Walk in on the dark squares: queen to f6, bishop to h6, then mate.',
+          text: 'Black is a rook ahead, but it does not matter. Walk in on the dark squares: queen first, then bring the bishop to help her, then mate.',
           line: ['Qf6', 'Rae8', 'Bh6', 'Re6', 'Qg7#'],
           mate: true,
-          hint: 'Qf6, Bh6, Qg7#.',
+          hint: 'The holes are f6, g7 and h6. Mate comes on g7, so the queen needs the bishop to guard that square.',
           explain: 'Nothing Black had could cover g7. Every pawn move leaves squares behind it that the pawn can never protect again, so think twice before pushing pawns in front of your king.',
         },
         {
