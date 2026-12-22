@@ -413,7 +413,7 @@ async function main() {
     await p.waitForSelector('cg-board piece')
     const box = await p.locator('cg-board').boundingBox()
     assert(box.width <= 390 && box.width > 250, 'board should fit the phone: ' + box.width)
-    const overflow = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)
+    const overflow = await p.evaluate(() => document.documentElement.scrollWidth > screen.width)
     assert(!overflow, 'page should not scroll sideways')
     await p.screenshot({ path: path.join(SHOTS, '13-phone-lesson.png') })
     await p.goto(root)

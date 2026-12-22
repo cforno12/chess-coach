@@ -38,7 +38,13 @@ function solvedBoard(step: Step, base: Resolved): { chess: Chess | null; lastMov
 
 type Status = 'active' | 'solved' | 'failed'
 
-export function StepView({ step, strict = false, onDone, onResult, continueLabel = 'Continue', review = false, extraActions }: Props) {
+export function StepView({ step, strict = false, onDone, onResult, continueLabel = 'Continue', review: answered = false, extraActions }: Props) {
+  // Decided when the step opens: a lesson marks a step as answered the moment it is solved, and that is still "Correct!".
+  const [review] = useState(answered)
+  // On a small screen the button that led here can be far down the page (or down the reread panel).
+  useEffect(() => {
+    ;(document.querySelector('.overlay') ?? window).scrollTo(0, 0)
+  }, [])
   const base = useMemo(() => resolveStep(step), [step])
   const [start] = useState(() => (review ? solvedBoard(step, base) : { chess: base.chess ? new Chess(base.fen) : null, lastMove: base.lastMove, played: [] }))
   const [chess, setChess] = useState<Chess | null>(start.chess)

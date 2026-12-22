@@ -22,7 +22,7 @@ export function QuizPage() {
 
   return (
     <Session
-      key={round}
+      key={`${id}-${round}`}
       cards={cards}
       title={`Quiz · ${chapter.title}`}
       backTo={`/chapter/${chapter.id}`}

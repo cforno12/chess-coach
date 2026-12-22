@@ -1,6 +1,7 @@
 import { Chess } from 'chess.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Board, type Promo } from '../board/Board'
+import { EvalBar } from '../board/EvalBar'
 import { Engine, LEVELS, type Evaluation } from '../engine/stockfish'
 import { actions } from '../store/progress'
 import { sound } from '../ui/sound'
@@ -179,7 +180,6 @@ export function PlayPage() {
 
   const last = plies[plies.length - 1]
   const lastMove = last ? ([last.uci.slice(0, 2), last.uci.slice(2, 4)] as [string, string]) : undefined
-  const whitePct = evaluation ? Math.max(4, Math.min(96, 50 + 50 * (2 / (1 + Math.exp(-evaluation.cp / 300)) - 1))) : 50
 
   const viewPly = viewing ? plies[viewing.index] : null
   const viewChess = useMemo(() => (viewPly ? new Chess(viewPly.fenBefore) : null), [viewPly])
@@ -224,9 +224,11 @@ export function PlayPage() {
       <div className="stage">
         <div className="stage-board with-eval">
           {showEval && (
-            <div className="evalbar" title={evaluation ? (evaluation.mate ? `Mate in ${Math.abs(evaluation.mate)}` : (evaluation.cp / 100).toFixed(1)) : ''}>
-              <div style={{ height: `${whitePct}%` }} />
-            </div>
+            <EvalBar
+              white={evaluation ? 100 / (1 + Math.exp(-evaluation.cp / 300)) : 50}
+              label={evaluation ? (evaluation.mate ? `Mate in ${Math.abs(evaluation.mate)}` : (evaluation.cp / 100).toFixed(1)) : ''}
+              orientation={me}
+            />
           )}
           <Board
             fen={viewPly ? viewPly.fenBefore : chess.fen()}

@@ -341,6 +341,7 @@ main { min-height: calc(100dvh - 60px); }
 .movelist li:nth-child(odd) { background: var(--panel-2); }
 .num { color: var(--muted); }
 .evalbar { position: relative; width: 14px; background: #fff7ea; border: 1px solid var(--board-frame); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; }
+.evalbar.black { justify-content: flex-end; }
 .evalbar > div { width: 100%; background: #3f0a06; transition: height 0.4s; order: -1; }
 .blunders { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .check { display: inline-flex; align-items: center; gap: 7px; margin-right: auto; cursor: pointer; }

@@ -28,6 +28,10 @@ cg-board {
   font-size: clamp(8px, 1.5vmin, 11px);
   opacity: 1;
 }
+/* The file letters in the corner of their squares. Chessground shifts them all by 24px, which takes them past the edge
+   of a phone's board and makes the page scroll sideways. */
+.cg-wrap coords.files { left: 0; text-align: right; }
+.cg-wrap coords.files coord { flex: 1 1 0; padding-right: 2px; }
 /* ranks run down the left edge (a-file for White, h-file for Black); files along the bottom */
 .orientation-white .ranks :nth-child(even),
 .orientation-white .files :nth-child(even),
