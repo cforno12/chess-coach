@@ -127,15 +127,14 @@ async function bookTests({ browser, root, key, test, assert, watch, shots }) {
   })
 
   await test('book: pointing at a move in the text shows it on the board', async () => {
-    await openStep('imbalances-minor-piece', 1)
-    await button('Mating idea').click()
+    await openStep('imbalances-material', 3)
     const here = await fen()
     // Played in the position on the board: an arrow is enough.
-    await coach.locator('.coord', { hasText: /^Bc3$/ }).hover()
+    await coach.locator('.coord', { hasText: /Kh8$/ }).hover()
     await page.locator('cg-container svg line[stroke="#3f0a06"]').first().waitFor({ state: 'attached' })
     assert((await page.locator('.preview-tag').count()) === 0, 'the position on the board needs no preview')
     // Played one move later: the board shows that position for as long as the pointer is there.
-    await coach.locator('.coord', { hasText: /^Qd4$/ }).hover()
+    await coach.locator('.coord', { hasText: /Bg2$/ }).hover()
     await page.waitForSelector('.preview-tag')
     assert((await fen()) !== here, 'a preview should show the position the move is played in')
     await shot('19-book-preview')

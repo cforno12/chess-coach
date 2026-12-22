@@ -2,8 +2,9 @@ import { bookChapter } from '../book/chapter'
 
 /* "How to Reassess Your Chess", Part One, chapter "Imbalances: Learning the ABCs" (pp. 3–28).
    Positions and moves come from the book's diagrams; the explanations are paraphrased study notes. The content is that
-   of chapters/part1.js in cforno12/reassess-chess, so a correction belongs in both places. Only one phrase differs:
-   the first lesson says "jump around from the chapter page" instead of "using the strip above". */
+   of chapters/part1.js in cforno12/reassess-chess, so a correction belongs in both places. Two things differ:
+   the first lesson says "jump around from the chapter page" instead of "using the strip above", and "Superior minor
+   piece" keeps the idea of Bc3 and Qd4 for after the exercise that asks for it. */
 
 const D = {
   d1: 'r1q2rk1/p1p2n1p/P1Pp2p1/3P1p2/3B1P2/3Q2P1/7P/R4RK1 w - - 0 1',
@@ -89,14 +90,14 @@ export default bookChapter({
       body: `<p>The bishop is only the start. White also has more space in the center and on the queenside, plus two concrete targets. Tap each view below.</p>`,
       views: [
         { label: 'Target on a7', arrows: [['a1','b1','y'],['b1','b7','y']], marks: { a7: 'r' }, text: 'Ra1–b1–b7 gobbles the a7-pawn: the rook walks in along the b-file.' },
-        { label: 'Mating idea', arrows: [['d4','c3','b'],['d3','d4','b'],['c3','g7','r']], marks: { g7: 'r' }, text: 'Bc3 followed by Qd4 lines up queen and bishop on the long diagonal against g7 and Black’s vulnerable king.' } ] },
+        { label: 'Target on g7', arrows: [['d4','g7','g']], marks: { g7: 'r' }, text: 'The bishop already looks at g7, right next to Black’s vulnerable king. White would love to aim a second piece at it.' } ] },
     { t: 'move', fen: D.d1, title: 'Build the battery',
       q: 'White wants the queen in front of the bishop on the a1–h8 diagonal, both aimed at g7. Make the first move.',
       seq: [ { ok: ['Bc3'],
         wrong: { Rab1: { fb: 'That’s White’s <i>other</i> good plan (Rb1–b7 against a7). Here, go for the diagonal battery.' } },
         hints: ['The queen can’t go to d4 while the bishop is standing there.', 'Move the bishop backward along the same long diagonal.'] } ],
       nudge: 'Think queen + bishop on the long dark diagonal, aimed at g7.',
-      after: { arrows: [['c3','h8','g'],['d3','d4','g']], marks: { g7: 'r' }, text: 'Next comes Qd4, and the battery stares at g7. Add the a7 target and the extra space, and Black is lost.' } },
+      after: { arrows: [['c3','h8','g'],['d3','d4','g']], marks: { g7: 'r' }, text: 'Next comes Qd4: queen and bishop line up on the long diagonal against g7 and Black’s vulnerable king. Add the a7 target and the extra space, and Black is lost.' } },
     { t: 'square', fen: D.d2, title: 'Find the prisoner',
       q: 'Same theme, new position. Click the worst piece on the board.',
       ok: ['e7'],
