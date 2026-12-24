@@ -1,5 +1,5 @@
 import { Chess, type Move } from 'chess.js'
-import { linkText, moveHtml, playSan, splitMove, stepContext, type Context } from '../../content/book/movetext'
+import { linkText, moveHtml, playSan, splitMove, stepContext, wrongContext, type Context } from '../../content/book/movetext'
 import { isPage, type BookArrow, type BookColor, type BookItem, type BookMove } from '../../content/book/types'
 import { lessonEngine } from '../../engine/stockfish'
 import { uci, verdict } from '../../engine/verdict'
@@ -242,7 +242,8 @@ export class BookPlayer {
     const bad = find(Object.keys(wrong))
     if (bad) {
       const { fb, line } = wrong[bad]
-      this.say('bad', `<b>${moveHtml(mv, `${mv.san}?`)}</b> ${this.link(fb)}`)
+      const said = linkText(fb, wrongContext(this.ctx, this.at.fen, line ?? [bad]), this.at.fen)
+      this.say('bad', `<b>${moveHtml(mv, `${mv.san}?`)}</b> ${said}`)
       if (line && line.length > 1) this.playOut(line)
       else this.takeBack(mv)
     } else {

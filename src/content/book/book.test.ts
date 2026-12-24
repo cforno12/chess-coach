@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { norm } from '../../ui/notation'
 import { chapters, getLesson, testCards } from '../index'
 import type { BookStep } from '../types'
-import { playSan, scanText, splitMove, stepContext, type Context } from './movetext'
+import { playSan, scanText, splitMove, stepContext, wrongContext, type Context } from './movetext'
 import type { BookItem, Drawing } from './types'
 
 const books = chapters.filter((c) => c.test)
@@ -22,7 +22,6 @@ const NO_POSITION = {
   'imbalances-pawn-structure#2': '2.b8=Q',
   'imbalances-development#2': '6…Nf6?! 6…e6 6…a6 7.e5!',
   'imbalances-initiative#0': '1.Nh4 2.Ng6',
-  'imbalances-initiative#1': 'Qxc5',
   'imbalances-initiative#2': '…Qxf2+',
   'imbalances-planning#1': 'Bd6 Re6 Ne4',
   'imbalances-three-thinkers#2': '4…Nxc6',
@@ -38,7 +37,6 @@ const NO_POSITION = {
   'bishops-tall-pawn-cures#7': '11.Bc1 17.f6',
   'bishops-opposite-bishops#1': '…Bxh5',
   'bishops-opposite-bishops#4': '34.Nxe5',
-  'bishops-test#0': '3.Nxf6+ Nxf6 4.Bg5',
   'bishops-test#1': '30.Bg4? Bxf2! 31.Qe2',
   'knights-knight-ranks#6': 'Rd6',
   'knights-knight-posts#0': 'Nf6+',
@@ -86,7 +84,8 @@ function texts(item: BookItem): Text[] {
   if (item.t === 'move') {
     let k = start
     for (const { hints = [], okfb = {}, alt = {}, wrong = {}, say, reply } of item.seq) {
-      add(spine[k], item.nudge, ...hints, ...Object.values(alt), ...Object.values(wrong).map((w) => w.fb))
+      add(spine[k], item.nudge, ...hints, ...Object.values(alt))
+      for (const [san, { fb, line = [san] }] of Object.entries(wrong)) out.push({ html: fb, ctx: wrongContext(ctx, spine[k], line), at: spine[k] })
       add(spine[k + 1], say, ...Object.values(okfb))
       k += reply ? 2 : 1
     }
@@ -216,6 +215,35 @@ describe('lessons and tests from "How to Reassess Your Chess"', () => {
     expect(before('16.f5')).toBe(move16)
     expect(before('16.Bh3')).toBe(move16)
     expect(before('16…f6')).toBe(reply16)
+  })
+
+  it('reads what is said about a wrong move in the line that refutes it, not after the right answer', () => {
+    const at = (fen: string) => fen.split(' ', 2).join(' ')
+    const astray: string[] = []
+    for (const { id, item } of steps) {
+      if (item.t !== 'move') continue
+      const ctx = stepContext(item)
+      let k = ctx.start
+      for (const { ok, wrong = {}, reply } of item.seq) {
+        const after = new Chess(ctx.spine[k])
+        playSan(after, ok[0])
+        for (const [san, { fb, line = [san] }] of Object.entries(wrong)) {
+          const own = wrongContext(ctx, ctx.spine[k], line)
+          const moves = scanText(fb, own, ctx.spine[k]).moves.flatMap((m) => m.placed ?? [])
+          for (const { from, mv } of moves) if (at(from) === at(after.fen())) astray.push(`${id} ${san}: ${mv.san}`)
+          // A move of the refutation, under the number it has there, is played where the refutation plays it.
+          const g = new Chess(ctx.spine[k])
+          for (const played of line.map((m) => playSan(g, m)!)) {
+            for (const { from, mv } of moves) {
+              const same = mv.lan === played.lan && from.split(' ')[1] === played.color && from.split(' ')[5] === played.before.split(' ')[5]
+              if (same && at(from) !== at(played.before)) astray.push(`${id} ${san}: ${mv.san}`)
+            }
+          }
+        }
+        k += reply ? 2 : 1
+      }
+    }
+    expect(astray).toEqual([])
   })
 
   it('finds the position of every other move in the texts', () => {

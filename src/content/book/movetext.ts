@@ -108,18 +108,23 @@ function place(fen: string, san: string, side: 'b' | null): Placed | null {
   return { from: fen, to: g.fen(), mv }
 }
 
+/** The positions after each of these moves, up to the first one that isn't legal. */
+function positions(fen: string, sans: string[]): string[] {
+  const g = new Chess(fen)
+  const out: string[] = []
+  for (const san of sans) {
+    if (!playSan(g, san)) break
+    out.push(g.fen())
+  }
+  return out
+}
+
 /** The positions of a step. `tab` picks the variation that counts as the main line. */
 export function stepContext(item: BookItem, tab = 0): Context {
   const g = new Chess(item.fen)
   const spine = [g.fen()]
   const extra: string[] = []
-  const run = (sans: string[], into: string[]) => {
-    const c = new Chess(g.fen())
-    for (const san of sans) {
-      if (!playSan(c, san)) break
-      into.push(c.fen())
-    }
-  }
+  const run = (sans: string[], into: string[]) => void into.push(...positions(g.fen(), sans))
   for (const san of item.pre ?? []) {
     if (!playSan(g, san)) break
     spine.push(g.fen())
@@ -137,6 +142,15 @@ export function stepContext(item: BookItem, tab = 0): Context {
     }
   }
   return { spine, extra, start }
+}
+
+/**
+ * The same step for what is said about a wrong move: there the main line goes on from `at`, the position to solve, with
+ * the wrong move and its refutation, not with the right answer.
+ */
+export function wrongContext({ spine, extra, start }: Context, at: string, line: string[]): Context {
+  const here = spine.indexOf(at) + 1
+  return { spine: [...spine.slice(0, here), ...positions(at, line)], extra: [...spine.slice(here), ...extra], start }
 }
 
 /** The text without tags, and for each of its characters the index in the HTML (-1 for the space a tag left). */

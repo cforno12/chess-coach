@@ -77,6 +77,10 @@ describe('wrong answers', () => {
     await play(player, san)
     expect(player.done).toBe(false)
     expect(player.getState().note?.tone).toBe('bad')
+    // Pointing at a move in what is said never shows the board as if the right move had been played.
+    const right = new Chess(before)
+    playSan(right, item.seq[n].ok[0])
+    expect(player.getState().note?.html).not.toContain(`data-fen="${right.fen().split(' ', 2).join(' ')} `)
     if (line && line.length > 1) {
       const end = new Chess(before)
       for (const m of line) playSan(end, m)
