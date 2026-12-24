@@ -16,6 +16,8 @@ import type { BookItem } from './types'
  *                   text talks about, with either side to move, unless the move is legal for both there and nothing
  *                   says whose it is; on from the previous move with the turn passed (one side's plan: "Nd3, Nf4 and
  *                   Ne6"); from where the previous move started (alternatives); any position of the step's main line
+ * What is in parentheses is an aside. The text goes on from the move before it ("15.f4 Nd7 (15…Ng4 was better) 16.f5"),
+ * and from then on the positions it reached are the last ones to be tried.
  * Move numbers are read against the FEN's, so a FEN has to carry the book's.
  *
  * A bare pawn square ("e5") is a move only inside a run of moves; anywhere else it names a square ("the knight on f7").
@@ -106,18 +108,23 @@ function place(fen: string, san: string, side: 'b' | null): Placed | null {
   return { from: fen, to: g.fen(), mv }
 }
 
+/** The positions after each of these moves, up to the first one that isn't legal. */
+function positions(fen: string, sans: string[]): string[] {
+  const g = new Chess(fen)
+  const out: string[] = []
+  for (const san of sans) {
+    if (!playSan(g, san)) break
+    out.push(g.fen())
+  }
+  return out
+}
+
 /** The positions of a step. `tab` picks the variation that counts as the main line. */
 export function stepContext(item: BookItem, tab = 0): Context {
   const g = new Chess(item.fen)
   const spine = [g.fen()]
   const extra: string[] = []
-  const run = (sans: string[], into: string[]) => {
-    const c = new Chess(g.fen())
-    for (const san of sans) {
-      if (!playSan(c, san)) break
-      into.push(c.fen())
-    }
-  }
+  const run = (sans: string[], into: string[]) => void into.push(...positions(g.fen(), sans))
   for (const san of item.pre ?? []) {
     if (!playSan(g, san)) break
     spine.push(g.fen())
@@ -135,6 +142,15 @@ export function stepContext(item: BookItem, tab = 0): Context {
     }
   }
   return { spine, extra, start }
+}
+
+/**
+ * The same step for what is said about a wrong move: there the main line goes on from `at`, the position to solve, with
+ * the wrong move and its refutation, not with the right answer.
+ */
+export function wrongContext({ spine, extra, start }: Context, at: string, line: string[]): Context {
+  const here = spine.indexOf(at) + 1
+  return { spine: [...spine.slice(0, here), ...positions(at, line)], extra: [...spine.slice(here), ...extra], start }
 }
 
 /** The text without tags, and for each of its characters the index in the HTML (-1 for the space a tag left). */
@@ -175,11 +191,30 @@ function findMoves(plain: string, ctx: Context, at: string): MoveInText[] {
   const out: MoveInText[] = []
   let prev = null as Placed | null
   let prevEnd = 0
+  /** The text since the previous move, without the parentheses closed in it. */
+  let gap = ''
+  /** For each parenthesis that is still open: what `prev` and `gap` were where it began, and how many moves came before. */
+  const open: { prev: Placed | null; gap: string; moves: number }[] = []
+  const close = () => {
+    const before = open.pop()!
+    ;({ prev, gap } = before)
+    for (const { placed } of out.slice(before.moves)) {
+      if (!placed) continue
+      const fens = list(ply(placed.to))
+      fens.push(...fens.splice(fens.indexOf(placed.to), 1))
+    }
+  }
   for (const m of plain.matchAll(MOVE)) {
     const [text, num, dots, ellipsis, san] = m
-    const joined = !!prev && /^[\s(]*$/.test(plain.slice(prevEnd, m.index))
+    for (const c of plain.slice(prevEnd, m.index)) {
+      if (c === '(') open.push({ prev, gap, moves: out.length })
+      if (c === ')' && open.length) close()
+      else gap += c
+    }
+    const joined = !!prev && /^[\s(]*$/.test(gap)
     const pawn = !num && !ellipsis && !/^[KQRBNO0]|x/.test(san)
     prevEnd = m.index + text.length
+    gap = ''
     if (pawn && !joined) {
       prev = null // a square's name
       continue
