@@ -90,7 +90,7 @@ export default bookChapter({
   /* ───────────── BISHOPS 2: ACTIVE ───────────── */
   { id: 'active-bishop', title: 'Put the lazy bishop to work', pages: 'pp. 56–58', steps: [
     { t: 'square', fen: D.d49, title: 'MrSchlock–purplecoyote, Internet 2006',
-      body: `<p>A student of Silman’s was playing White. Here he stopped and thought: “I have pressure against d6, but it’s defended by the knight and the rooks will soon defend it too. My bishop isn’t doing anything… Not this time!”</p>`,
+      body: `<p>A student of Silman’s was playing White. Here he stopped and thought: “I have pressure against d6 but it’s defended by the knight and the rooks will soon come to its defense too. My bishop isn’t doing anything…” Then he remembered how Silman constantly yells at him about letting his pieces stay out of play, got really angry, and thought: “Not this time!”</p>`,
       q: 'Where would the e2-bishop be incredibly active? Click the square.',
       ok: ['c4'],
       near: { d3: 'Black’s e4-pawn covers d3.', f3: 'Black’s e4-pawn covers f3.', f1: 'That’s a retreat, not a job.' },
@@ -199,7 +199,7 @@ export default bookChapter({
         { name: 'The game', moves: [
           'Ne5', 'Nxe5', 'Rxe5', 'Qh4', 'R1e2', 'Qf4', 'R5e3', 'Qg5', 'g3', 'Qh5',
           'f4|In the actual game White set a trap…', 'Qxh3??|…and Black fell right into it. 6…g5 was correct, with mutual chances in a complex battle.',
-          'Rh2|MrSchlock got that “I’m going to vomit” feeling of realizing he had hung his queen.', 'Qg4', 'Rh4|1–0, since the queen is lost.' ] },
+          'Rh2|“Here I was hit by that ‘I’m going to vomit’ feeling I always get when I realize I’ve hung my face,” said MrSchlock.', 'Qg4', 'Rh4|1–0, since the queen is lost.' ] },
         { name: '1.Re3', moves: [
           'Re3', 'Rxf3!|MrSchlock had missed this idea earlier, when he blitzed a move to save time; he insisted he wouldn’t miss it again.',
           'Rxf3', 'Rxf3', 'Be2', 'Rxf2', 'Kxf2', 'Qh4+', 'Kg1', 'Qxd4+', 'Qxd4',
@@ -428,6 +428,6 @@ export default bookChapter({
         text: 'Trade your bad pieces for your opponent’s good ones! White’s bishop is a Tall-Pawn, while Black’s actively patrols e8–a4 and c8–h3. 1.Bc2! prepares Ba4: 1…Qe7 (1…Qe8, preventing the trade, deserved serious thought) 2.Ba4 Bxa4 3.Nxa4 Nd8 4.b4, and White’s queenside play gave him a marked advantage. (Ehlvest–Novik, St Petersburg 1994.)' } },
     { t: 'move', ref: 'tall-pawn', fen: D.d72, q: 'Test 16 [level 2100 and up]. White to move.',
       seq: [ { ok: ['g4'] } ],
-      after: { text: '17.g4! The main imbalance is White’s central majority against Black’s queenside majority, but there’s also a battle of the bishops: Black’s center and kingside pawns all stand on light squares. If that were permanent, they would be targets for White’s bishop, so White fixes them there with g4–g5 (17…f5 18.gxf5 gxf5 19.Rg1; 17…f6 18.g5 f5 19.h4). Finding subtle ways to create things that don’t yet exist is very advanced. White later won because Black’s pawns stayed on light squares. (Aronian–Svidler, Morelia/Linares 2006.)' } },
+      after: { text: '17.g4! The main imbalance is White’s central majority against Black’s queenside majority, but there’s also a battle of the bishops: Black’s center and kingside pawns all stand on light squares. If that were permanent, they would be targets for White’s bishop, so White fixes them there with g4–g5 (17…f5 18.gxf5 gxf5 19.Rg1; 17…f6 18.g5 f5 19.h4). Finding subtle ways to create things that don’t yet exist is very advanced. The plan was a resounding success: White won, with Black’s pawns still on light squares, where the bishop could get at them. (Aronian–Svidler, Morelia/Linares 2006.)' } },
   ]},
 })

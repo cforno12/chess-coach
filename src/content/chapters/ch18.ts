@@ -72,7 +72,7 @@ export default bookChapter({
         'Kd6', 'Nxb4', 'Kc5', 'Nc2', 'Kc4', 'Kg3', 'Kc3', 'Kf2', 'Bc4', 'Ne1', 'Kd4', 'Nf3+', 'Ke4', 'Nd2+|DOH!',
         'Kd4', 'Nxc4|0–1. An epic tragedy for White: the knight ate everything.' ] } ] },
     { t: 'move', fen: D.d21, title: 'Anand–Ivanchuk, World Blitz, Moscow 2007',
-      body: `<p>“A really good player wouldn’t fall for that,” you might say. This was the last game of the event, and it decided the World Blitz title. Anand had outplayed his opponent and had a forced win here.</p>`,
+      body: `<p>“Surely a really good player wouldn’t fall victim to such foolishness?” you might say. This was the last game of the event, and it decided the World Blitz title. Anand had outplayed his opponent and had a forced win here.</p>`,
       q: 'White to move. Find the win Anand missed. It starts with a check.',
       seq: [
         { ok: ['h7+'], reply: 'Kg7', say: '(29…Kh8 30.Rf1 is easy.)',
@@ -210,7 +210,7 @@ export default bookChapter({
 
   /* ───────────── KNIGHTS 4: POSTS ───────────── */
   { id: 'knight-posts', title: 'March it to the post', pages: 'pp. 39–43', steps: [
-    { t: 'square', fen: D.d30, title: 'Nepomniachtchi–Brynell, Wijk aan Zee 2007',
+    { t: 'square', fen: D.d30, title: 'Nepomniachtchi–Brynell, Wijk aan Zee C 2007',
       body: `<p>White has a nice attacking position, while Black doesn’t seem to have anything going for him (where is his counterplay?). But one White piece isn’t helping its teammates: the knight on e2.</p>`,
       q: 'Click the square where the e2-knight would be happiest.',
       ok: ['e4'],
