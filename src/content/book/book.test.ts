@@ -37,7 +37,7 @@ const NO_POSITION = {
   'bishops-tall-pawn-cures#5': '17.Bh6??',
   'bishops-tall-pawn-cures#7': '11.Bc1 17.f6',
   'bishops-opposite-bishops#1': '…Bxh5',
-  'bishops-opposite-bishops#4': '34.Nxe5 Kd6 34.Kc4',
+  'bishops-opposite-bishops#4': '34.Nxe5',
   'bishops-test#0': '3.Nxf6+ Nxf6 4.Bg5',
   'bishops-test#1': '30.Bg4? Bxf2! 31.Qe2',
   'knights-knight-ranks#6': 'Rd6',
@@ -202,6 +202,20 @@ describe('lessons and tests from "How to Reassess Your Chess"', () => {
       }
     }
     expect(spoiled).toEqual(TOLD_EARLIER)
+  })
+
+  it('goes on from the move before a remark in parentheses, not from the remark', () => {
+    // "15.f4 Nd7 (15…Ng4 was better) 16.f5 (16.Bh3 was still possible) 16…f6": the game is the step's `pre`.
+    const { item } = steps.find((s) => s.id === 'bishops-tall-pawn-cures#3')!
+    const ctx = stepContext(item)
+    const before = (text: string) => scanText(item.body!, ctx, ctx.spine[ctx.start]).moves.find((m) => m.text === text)?.placed?.from
+    const [move14, , move15, reply15, move16, reply16] = ctx.spine
+    expect(before('14.Rac1')).toBe(move14)
+    expect(before('15.f4')).toBe(move15)
+    expect(before('15…Ng4')).toBe(reply15)
+    expect(before('16.f5')).toBe(move16)
+    expect(before('16.Bh3')).toBe(move16)
+    expect(before('16…f6')).toBe(reply16)
   })
 
   it('finds the position of every other move in the texts', () => {

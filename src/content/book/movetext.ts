@@ -16,6 +16,8 @@ import type { BookItem } from './types'
  *                   text talks about, with either side to move, unless the move is legal for both there and nothing
  *                   says whose it is; on from the previous move with the turn passed (one side's plan: "Nd3, Nf4 and
  *                   Ne6"); from where the previous move started (alternatives); any position of the step's main line
+ * What is in parentheses is an aside. The text goes on from the move before it ("15.f4 Nd7 (15…Ng4 was better) 16.f5"),
+ * and from then on the positions it reached are the last ones to be tried.
  * Move numbers are read against the FEN's, so a FEN has to carry the book's.
  *
  * A bare pawn square ("e5") is a move only inside a run of moves; anywhere else it names a square ("the knight on f7").
@@ -175,11 +177,30 @@ function findMoves(plain: string, ctx: Context, at: string): MoveInText[] {
   const out: MoveInText[] = []
   let prev = null as Placed | null
   let prevEnd = 0
+  /** The text since the previous move, without the parentheses closed in it. */
+  let gap = ''
+  /** For each parenthesis that is still open: what `prev` and `gap` were where it began, and how many moves came before. */
+  const open: { prev: Placed | null; gap: string; moves: number }[] = []
+  const close = () => {
+    const before = open.pop()!
+    ;({ prev, gap } = before)
+    for (const { placed } of out.slice(before.moves)) {
+      if (!placed) continue
+      const fens = list(ply(placed.to))
+      fens.push(...fens.splice(fens.indexOf(placed.to), 1))
+    }
+  }
   for (const m of plain.matchAll(MOVE)) {
     const [text, num, dots, ellipsis, san] = m
-    const joined = !!prev && /^[\s(]*$/.test(plain.slice(prevEnd, m.index))
+    for (const c of plain.slice(prevEnd, m.index)) {
+      if (c === '(') open.push({ prev, gap, moves: out.length })
+      if (c === ')' && open.length) close()
+      else gap += c
+    }
+    const joined = !!prev && /^[\s(]*$/.test(gap)
     const pawn = !num && !ellipsis && !/^[KQRBNO0]|x/.test(san)
     prevEnd = m.index + text.length
+    gap = ''
     if (pawn && !joined) {
       prev = null // a square's name
       continue
