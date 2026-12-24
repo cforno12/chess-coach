@@ -6,7 +6,7 @@ import { bookChapter } from '../book/chapter'
    of chapters/part2.js in cforno12/reassess-chess, so a correction belongs in both places. Two things differ: the text
    for a passed test no longer names the next chapter of the book, and the exercises on diagrams 49, 51, 56 and 63 don't
    name the idea behind the move. It is explained once the move is found, not in the question, the title or the card
-   before it. */
+   before it. On diagram 56, 17.Bf3 is accepted too. */
 
 const D = {
   d48: 'r1bq1rk1/pp1nbppp/2pp1n2/4p3/P1BPP3/2N2N2/1PP2PPP/R1BQR1K1 b - - 0 1',
@@ -220,7 +220,7 @@ export default bookChapter({
     { t: 'move', fen: D.d56, title: 'Daniel S–Gong, ICC 2007',
       body: '<p>Silman taught his student Daniel S the Botvinnik setup in the English Opening and pointed out a typical device. To his surprise, it turned up in many of Daniel’s blitz games and reeled in one point after another. Here Black has badly misplayed the opening.</p>',
       q: 'White to move. What’s the device?',
-      seq: [ { ok: ['f6'], alt: { Bf3: 'Just as strong, says Stockfish: it attacks the h5-knight, and the device can follow a move later.' },
+      seq: [ { ok: ['f6'], alt: { Bf3: 'Daniel played this too, one move later. The device comes first.' },
         hints: ['Which Black piece could White bury for the rest of the game?', 'A pawn can attack the g7-bishop, and its only retreat is h8.'] } ],
       after: { marks: { h8: 'r' },
         text: '17.f6 forces the bishop to h8, where it lies like someone buried alive for the rest of the game: the most common kind of entombed bishop. With, in effect, a piece more, White can play anywhere: 17…Bh8 18.Bf3 Nf4 19.Bxf4 exf4 20.Nexf4 Ne5 21.Ne7+, 1–0.' } },
@@ -369,7 +369,7 @@ export default bookChapter({
       body: '<p>White has a solid extra pawn and the superior king, which would love to rush in via Kd3–c4–b5–a6. But the d4-pawn is under pressure, a possible …Nc7 would keep White’s king out of b5, and the bishops are of opposite colors.</p>',
       q: 'White to move. Find the strongest move.',
       seq: [ { ok: ['Bxe6'], hints: ['Opposite-colored bishops could make winning a nightmare. Does White have to keep them?', 'Which Black piece can the bishop take?'] } ],
-      after: { text: '29.Bxe6! If you have an extra pawn or two and opposite-colored bishops might make winning a nightmare, go out of your way to exchange one of the bishops. It sounds obvious, but Silman has seen many players miss the chance and pay for it with a lost half point. The game went 29…fxe6 30.Nf4 (threatening Ng6+ and tying Black’s king to e6) 30…Bg7 31.a4 e5 32.dxe5 dxe5 (32…Bxe5 33.Ng6+ and 34.Nxe5 leads to a hopelessly lost king-and-pawn ending) 33.Nd5+ Kd6 34.Kc4, 1–0. No muss, no fuss.' } },
+      after: { text: '29.Bxe6! snaps off the knight and ends the opposite-bishops “threat”. If you have an extra pawn or two and opposite-colored bishops might make winning a nightmare, go out of your way to exchange one of the bishops. It sounds obvious, but Silman has seen many players miss the chance and pay for it with a lost half point. The game went 29…fxe6 30.Nf4 (threatening Ng6+ and tying Black’s king to e6) 30…Bg7 31.a4 e5 32.dxe5 dxe5 (32…Bxe5 33.Ng6+ and 34.Nxe5 leads to a hopelessly lost king-and-pawn ending) 33.Nd5+ Kd6 34.Kc4, 1–0. No muss, no fuss.' } },
     { t: 'choice', multi: true, fen: D.d64, orient: 'b', title: 'With rooks on, the attacker’s friend',
       body: '<p>Opposite bishops raise the defender’s chances in many inferior endings. But the same opposite bishops favor the attacker, in the middlegame or the endgame, once more pieces are on the board.</p>',
       q: 'Black to move. White is two pawns up. What makes Black’s life a living hell? Tick all that apply.',

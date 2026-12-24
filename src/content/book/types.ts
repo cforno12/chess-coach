@@ -84,7 +84,7 @@ export interface BookTurn {
   ok: string[]
   /** Accepted move -> what to say about it, instead of `say`. */
   okfb?: Record<string, string>
-  /** Other good moves, mostly ones the book mentions: they are praised, then the main line is played. */
+  /** Good moves the book mentions too: they are praised, then the main line is played. */
   alt?: Record<string, string>
   /** Wrong move -> why, and the line that refutes it (starting with the move itself). */
   wrong?: Record<string, { fb: string; line?: string[] }>

@@ -348,7 +348,7 @@ ${RULE('Philosophy', 'If one of your minor pieces isn’t earning its keep, put 
       q: 'White to move. Find the strongest move.',
       seq: [ { ok: ['b4'], hints: ['Which square does the b7-knight dream of?', 'Take c5 away with a pawn.'] } ],
       after: { marks: { c5: 'r', f4: 'r' },
-        text: '26.b4! The b7-knight dreamed of living large on c5, where it could answer a push of the b-pawn by taking on d3 or leaping to a4. Now it has no future on the queenside: it eventually migrated to the kingside via …Nd8, …f6 and …Nf7. That’s how pawns dominate a knight: they take control of key jump-off points and landing squares, leaving it nowhere to go and nothing to do. Using pawns to limit enemy knights is a very important strategic idea. Get used to it, and watch your opponent’s knights wither.' } }
+        text: '26.b4! Once again, a little pawn dominates a big, powerful horse. The b7-knight dreamed of living large on c5, where it could answer a push of the b-pawn by taking on d3 or leaping to a4. Now it has no future on the queenside: it eventually migrated to the kingside via …Nd8, …f6 and …Nf7. That’s how pawns dominate a knight: they take control of key jump-off points and landing squares, leaving it nowhere to go and nothing to do. Using pawns to limit enemy knights is a very important strategic idea. Get used to it, and watch your opponent’s knights wither.' } }
   ]},
 
   /* ───────────── KNIGHTS 6: STEP BACK ───────────── */
