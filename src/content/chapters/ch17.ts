@@ -3,8 +3,9 @@ import { bookChapter } from '../book/chapter'
 /* "How to Reassess Your Chess", Part Two, chapter "Bishops / Speed Demons of the Diagonals" (pp. 54–76), with its tests
    (answers pp. 443–455).
    Positions and moves come from the book's diagrams; the explanations are paraphrased study notes. The content is that
-   of chapters/part2.js in cforno12/reassess-chess, so a correction belongs in both places. Only one phrase differs:
-   the text for a passed test no longer names the next chapter of the book. */
+   of chapters/part2.js in cforno12/reassess-chess, so a correction belongs in both places. Two things differ: the text
+   for a passed test no longer names the next chapter of the book, and each bishop to sort in "Active, useful or
+   Tall-Pawn?" comes with its own position. */
 
 const D = {
   d48: 'r1bq1rk1/pp1nbppp/2pp1n2/4p3/P1BPP3/2N2N2/1PP2PPP/R1BQR1K1 b - - 0 1',
@@ -32,6 +33,9 @@ const D = {
   d71: 'r2q1rk1/p2b1n2/np1p2p1/2pPp1pp/2P1P3/P1NBQP2/1P1N2PP/1R3RK1 w - - 0 1',
   d72: 'r1r5/pb2kp1p/1pn1p1p1/8/3P4/3BPN2/P3KPPP/1RR5 w - - 4 17',
 }
+
+// The first lesson's line 1…c5 2.dxe5, up to the position where White's c4-bishop has a2–g8 to itself.
+const FIRE_BREATHER = ['c5', 'dxe5', 'Nxe5', 'Nxe5', 'dxe5', 'Qe2']
 
 // Daniel S–metapuff from Diagram 59 to the position before 17.Bh6.
 const METAPUFF = ['Rac1', 'Qb6', 'f4', 'Nd7', 'f5', 'f6']
@@ -311,15 +315,19 @@ export default bookChapter({
         'Bh8??', 'fxg6|Suddenly White wakes up and smells the stagnating bishops!', 'hxg6', 'Bh3|(19.h4 followed by 20.Bh3 was probably even more accurate.)',
         'Nc5', 'b4', 'Na6', 'a3', 'Nc7', 'Qc2', 'Re7', 'Qd2', 'Nb5', 'Be6+', 'Kh7', 'h4', 'Nxa3', 'Kg2', 'Nb5', 'Rh1', 'Nc3', 'Rcf1', 'Qxb4', 'h5', 'g5', 'Bxg5', 'fxg5', 'Qxg5', 'Rg7', 'Qf5+', 'Kh6', 'Qf6+', 'Kh7', 'Bf5+', 'Kg8', 'Qe6+', 'Rf7', 'Bh7+', 'Kxh7',
         'Qxf7+|(37.Rxf7+ mates.)', 'Bg7', 'h6', 'Qb2+', 'Rf2', 'Qxf2+', 'Kxf2', 'Nxe4+', 'Kg2|1–0.' ] } ] },
-    { t: 'sort', fen: D.d57, title: 'Active, useful or Tall-Pawn?',
-      q: 'Sort the chapter’s bishops the way Silman describes them.',
+    { t: 'sort', fen: D.d48, pre: FIRE_BREATHER, marks: { c4: 'b' }, title: 'Active, useful or Tall-Pawn?',
+      q: 'Five bishops from this chapter, one position at a time. What does Silman call the bishop with the blue frame?',
       bins: ['Active', 'Useful', 'Tall-Pawn'],
       items: [
-        ['White’s c4-bishop in the first lesson, on the a2–g8 diagonal', 0, 'Outside the chain on a clutter-free diagonal, “a real fire breather”.'],
-        ['Volokitin’s e3-bishop before 11.Bc1, eyeing two diagonals that didn’t matter', 0, 'Active, as Silman says, but not useful: it had nothing to do with d6.'],
-        ['Black’s d7-bishop in Gamera16–MrSchlock, holding e6 against two rooks', 1, 'Ugly to look at, but its absence would cause serious difficulties.'],
-        ['Bauer’s g6-bishop, unable to come out on h5', 2, 'Trapped behind its own pawns with no useful function.'],
-        ['Gong’s bishop after 17.f6 sent it to h8', 2, 'Entombed: the worst kind of Tall-Pawn.'] ] },
+        ['White’s c4-bishop from the first lesson, on the a2–g8 diagonal', 0, 'Outside the chain on a clutter-free diagonal, “a real fire breather”.'],
+        ['White’s e3-bishop in Volokitin–Pelletier before 11.Bc1, eyeing two diagonals that don’t matter', 0, 'Active, as Silman says, but not useful: it has nothing to do with d6.',
+          { fen: D.d52, marks: { e3: 'b' } }],
+        ['Black’s d7-bishop in Gamera16–MrSchlock, holding e6 against two rooks', 1, 'Ugly to look at, but its absence would cause serious difficulties.',
+          { fen: D.d53, marks: { d7: 'b' } }],
+        ['Black’s g6-bishop in Grischuk–Bauer, unable to come out on h5', 2, 'Trapped behind its own pawns with no useful function.',
+          { fen: D.d57, marks: { g6: 'b' } }],
+        ['Black’s h8-bishop in Daniel S–Gong, sent there by 17.f6', 2, 'Entombed: the worst kind of Tall-Pawn.',
+          { fen: D.d56, pre: ['f6', 'Bh8'], marks: { h8: 'b' } }] ] },
     { t: 'read', fen: D.d59, title: 'Knowing isn’t doing',
       body: `<p>Knowing a concept in theory is one thing; noticing it and using it in a real game is another, and that goes right up the rating ladder. One 2150 FIDE student got angry when Silman began to talk about minor pieces: “I already know all that stuff!” Yet as they went through his games, he failed to apply any of it.</p>
 <p>The cure Silman prescribes:</p>

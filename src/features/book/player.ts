@@ -1,6 +1,6 @@
 import { Chess, type Move } from 'chess.js'
 import { linkText, moveHtml, playSan, splitMove, stepContext, type Context } from '../../content/book/movetext'
-import { isPage, type BookArrow, type BookColor, type BookItem, type BookMove } from '../../content/book/types'
+import { isPage, itemPage, type BookArrow, type BookColor, type BookItem, type BookMove, type BookSort } from '../../content/book/types'
 import { lessonEngine } from '../../engine/stockfish'
 import { uci, verdict } from '../../engine/verdict'
 import { norm } from '../../ui/notation'
@@ -35,6 +35,8 @@ export interface PlayerState {
   bins: ReadonlyMap<number, number>
   /** sort: the bins as they were at the last check. */
   checked: ReadonlyMap<number, number> | null
+  /** sort: the item whose position is on the board, when each has its own. */
+  shown: number
   /** square: the square tapped last. */
   tapped: string | null
   /** move: hints given for the move to find. */
@@ -43,6 +45,9 @@ export interface PlayerState {
   tab: number
   ply: number
 }
+
+/** What is on the board for one item of a sort step. */
+type ItemBoard = Pick<PlayerState, 'board' | 'arrows' | 'marks'>
 
 export interface LineMove {
   /** The move as the book writes it, and what it says about it. */
@@ -59,7 +64,7 @@ interface Options {
 }
 
 /** How long things stay on the board (ms). */
-const PAUSE = { ply: 700, reply: 750, wrongMove: 800, judgedMove: 1100, alternative: 1400, beforeAnswer: 900 }
+const PAUSE = { ply: 700, reply: 750, wrongMove: 800, judgedMove: 1100, alternative: 1400, beforeAnswer: 900, nextItem: 450 }
 
 /**
  * Runs one step of a book lesson: takes the answers, plays moves out on the board and says what the lesson says about
@@ -73,6 +78,8 @@ export class BookPlayer {
   readonly order: number[]
   /** line: the moves of each variation. */
   readonly variations: LineMove[][]
+  /** sort: each item's position, when they are about different ones. The items are shown one at a time then. */
+  readonly boards: ItemBoard[] | null
 
   private state: PlayerState
   private readonly strict: boolean
@@ -101,10 +108,11 @@ export class BookPlayer {
       q: 'q' in item ? this.link(item.q) : '',
       views: (item.views ?? []).map((v) => this.link(v.text ?? '')),
       options: item.t === 'choice' ? item.opts.map((o) => linkText(o.x, this.ctx, this.at.fen, false)) : [],
-      items: item.t === 'sort' ? item.items.map(([text, , why]) => ({ text: this.link(text), why: this.link(why) })) : [],
+      items: item.t === 'sort' ? item.items.map((_, i) => itemText(item, i)) : [],
     }
     this.order = item.t === 'choice' ? shuffle(item.opts.map((_, i) => i)) : []
     this.variations = item.t === 'line' ? item.lines.map((l) => playThrough(this.at.fen, l.moves)) : []
+    this.boards = item.t === 'sort' && item.items.some(([, , , on]) => on) ? item.items.map((_, i) => itemBoard(itemPage(item, i))) : null
     const drawing = item.views?.[0].arrows || item.views?.[0].marks ? item.views[0] : item
     this.state = {
       outcome: null,
@@ -119,10 +127,12 @@ export class BookPlayer {
       picked: new Set(),
       bins: new Map(),
       checked: null,
+      shown: 0,
       tapped: null,
       hints: 0,
       tab: 0,
       ply: 0,
+      ...this.boards?.[0],
     }
     if (review && !isPage(item)) this.solve()
     else if (item.t === 'square') this.state.note = { tone: 'info', html: 'Tap a square on the board.' }
@@ -184,6 +194,15 @@ export class BookPlayer {
     if (this.done) return
     this.leave()
     this.set({ bins: new Map(this.state.bins).set(i, bin) })
+    this.nextItem()
+  }
+
+  /** sort: puts the position an item is about on the board. */
+  turnTo(i: number) {
+    if (!this.boards) return
+    this.cancel()
+    this.leave()
+    this.set({ shown: i, ...this.boards[i] })
   }
 
   /** choice with several answers, sort: the Check button. */
@@ -204,12 +223,18 @@ export class BookPlayer {
     if (this.item.t === 'sort') {
       const { items } = this.item
       const { bins } = this.state
-      if (bins.size < items.length) return this.say('info', 'Choose a bin for every item first.')
+      const all = items.map((_, i) => i)
+      if (bins.size < items.length) {
+        this.turnTo(all.find((i) => !bins.has(i))!)
+        return this.say('info', 'Choose a bin for every item first.')
+      }
       this.set({ checked: bins })
-      const right = items.filter(([, bin], i) => bins.get(i) === bin).length
-      if (right === items.length) return this.finish('solved')
+      const wrong = all.filter((i) => bins.get(i) !== items[i][1])
+      const right = items.length - wrong.length
+      this.turnTo(wrong[0] ?? 0)
+      if (!wrong.length) return this.finish('solved', this.boards ? NOTES : '')
       this.miss()
-      if (this.lastTry) this.finish('missed', `<b>${right} of ${items.length} right.</b> Read the notes under each item.`)
+      if (this.lastTry) this.finish('missed', `<b>${right} of ${items.length} right.</b> ${this.boards ? NOTES : 'Read the notes under each item.'}`)
       else this.say('bad', `<b>${right} of ${items.length} right.</b> Fix the red ones and check again.`)
     }
   }
@@ -323,6 +348,7 @@ export class BookPlayer {
   /** "Try moves": opens the sandbox on the position on the board. */
   explore() {
     if (this.state.motion) this.reset()
+    this.cancel()
     this.sandbox = new Sandbox(this.state.board, !this.done, (sandbox) => this.set({ sandbox }))
   }
 
@@ -405,6 +431,7 @@ export class BookPlayer {
       if (!item.multi) html = this.link(item.opts[right[0]].fb ?? '')
     } else if (item.t === 'sort') {
       s.bins = s.checked = new Map(item.items.map(([, bin], i) => [i, bin]))
+      if (this.boards) html = NOTES
     } else if (item.t === 'move') {
       const g = new Chess(this.at.fen)
       for (const { ok, okfb, say, reply } of item.seq) {
@@ -420,6 +447,18 @@ export class BookPlayer {
     s.arrows = item.after?.arrows ?? s.arrows
     s.marks = item.after?.marks ?? s.marks
     s.note = { tone: 'good', label: 'Answer', html: html + this.closing() }
+  }
+
+  /** sort: goes on to an item that still needs a bin, or a better one. A moment later, so that the choice is seen. */
+  private async nextItem() {
+    if (this.item.t !== 'sort' || !this.boards) return
+    this.cancel()
+    const { items } = this.item
+    const { bins, checked, shown } = this.state
+    const open = items.map((_, i) => (shown + 1 + i) % items.length).find((i) => !bins.has(i) || (bins.get(i) !== items[i][1] && checked?.get(i) === bins.get(i)))
+    if (open === undefined || open === shown) return
+    await this.pause(PAUSE.nextItem)
+    this.turnTo(open)
   }
 
   /** The main answer to the move being asked for. */
@@ -553,6 +592,9 @@ export class BookPlayer {
   }
 }
 
+/** Said when the items of a sort step are shown one at a time, each with its note. */
+const NOTES = 'Tap a number to see its position and the note on it.'
+
 const replies = (mv: Move) => `${mv.color === 'w' ? 'White' : 'Black'} replies <b>${moveHtml(mv)}</b>.`
 
 /** The position a step opens on, with the move that led to it. */
@@ -560,6 +602,20 @@ function opening({ fen, pre = [] }: BookItem): Position {
   const g = new Chess(fen)
   const moves = pre.map((san) => playSan(g, san)!)
   return moves.length ? after(moves.at(-1)!) : { fen: g.fen() }
+}
+
+/** What a sort step says about one of its items, read against the position the item is about. */
+function itemText(item: BookSort, i: number) {
+  const [text, , why] = item.items[i]
+  const page = itemPage(item, i)
+  const ctx = stepContext(page)
+  const { fen } = opening(page)
+  return { text: linkText(text, ctx, fen), why: linkText(why, ctx, fen) }
+}
+
+/** Without the move that led to the position: its squares would stand out as much as the piece the item is about. */
+function itemBoard(page: BookItem): ItemBoard {
+  return { board: { fen: opening(page).fen }, arrows: page.arrows ?? [], marks: page.marks ?? {} }
 }
 
 function playThrough(fen: string, moves: string[]): LineMove[] {

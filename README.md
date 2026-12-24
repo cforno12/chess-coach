@@ -63,6 +63,7 @@ Chapters 16 to 18 use the format of reassess-chess (`src/content/book/types.ts`)
 - The book decides what is right, not Stockfish. Keep its positions, moves, accepted answers and `!`/`?` marks, and compare each diagram with the print square by square.
 - Paraphrase, with only short quotes. The PDF, scans and longer passages of the book stay out of this repository.
 - Write moves as the book does: `29.h7+`, `29…Nh5!`, `…Rde8`, "Nd3, Nf4 and Ne6". The app finds them in the text and works out the position each one is played in. Numbered moves are placed by their number, so a FEN needs the book's move number.
+- The board has to show what the text is about. When the items of a `sort` step come from different positions, give each its own: they are then shown one at a time.
 - Options are shown in random order. Make wrong ones plausible and about as long as the right ones.
 - A correction belongs in both repositories.
 

@@ -107,12 +107,19 @@ export interface BookSort extends ItemBase {
   t: 'sort'
   q: string
   bins: string[]
-  items: [text: string, bin: number, why: string][]
+  /**
+   * An item about another position than the step's brings its own (`on`). The items are then shown one at a time, each
+   * with its position on the board.
+   */
+  items: [text: string, bin: number, why: string, on?: Drawing & Pick<ItemBase, 'fen' | 'pre'>][]
 }
 
 /** Pages to read or step through: nothing to answer. */
 export type BookPage = BookRead | BookLine
 export type BookQuestion = BookChoice | BookSquare | BookMove | BookSort
 export type BookItem = BookPage | BookQuestion
+
+/** The position an item of a sort step is about, as a step of its own. */
+export const itemPage = ({ fen, pre, arrows, marks, items }: BookSort, i: number): BookRead => ({ t: 'read', ...(items[i][3] ?? { fen, pre, arrows, marks }) })
 
 export const isPage = (item: BookItem): item is BookPage => item.t === 'read' || item.t === 'line'

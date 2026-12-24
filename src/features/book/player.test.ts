@@ -1,8 +1,8 @@
-import { Chess } from 'chess.js'
+import { Chess, type Square } from 'chess.js'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { chapters, isBookStep, testCards } from '../../content'
 import { playSan } from '../../content/book/movetext'
-import { isPage, type BookItem, type BookMove, type BookQuestion } from '../../content/book/types'
+import { isPage, type BookItem, type BookMove, type BookQuestion, type BookSort } from '../../content/book/types'
 import { BookPlayer } from './player'
 
 // Without a browser there is no Stockfish either, so this also covers lessons without the engine.
@@ -125,6 +125,64 @@ describe('wrong answers', () => {
     player.check()
     expect(player.getState().outcome).toBe('missed')
     expect(words(player)).toContain('Not c.')
+  })
+})
+
+describe('sorting items that each have a position', () => {
+  const [, item] = items.find(([id]) => id === 'bishops-tall-pawn-cures#7')! as [string, BookSort]
+  const bins = item.items.map(([, bin]) => bin)
+  const shown = (p: BookPlayer) => p.getState().shown
+  /** The square of the piece the item on the board is about. */
+  const marked = (p: BookPlayer) => Object.keys(p.getState().marks)
+  const put = async (p: BookPlayer, bin: number) => {
+    p.put(shown(p), bin)
+    await vi.runAllTimersAsync()
+  }
+
+  it('shows each position in turn, with its bishop marked', async () => {
+    const { player, results } = open(item)
+    for (const [i, bin] of bins.entries()) {
+      expect(shown(player)).toBe(i)
+      expect(item.items[i][0]).toContain(`${marked(player)}-bishop`)
+      expect(new Chess(fen(player)).get(marked(player)[0] as Square)?.type).toBe('b')
+      await put(player, bin)
+    }
+    expect(shown(player)).toBe(bins.length - 1)
+    player.check()
+    expect(player.getState()).toMatchObject({ outcome: 'solved', shown: 0 })
+    expect(results).toEqual([true])
+    // The notes can be read again, each next to its position.
+    player.turnTo(3)
+    expect(marked(player)).toEqual(['g6'])
+  })
+
+  it('goes back to what still needs an answer', async () => {
+    const { player } = open(item)
+    player.turnTo(2)
+    await put(player, bins[2])
+    expect(shown(player)).toBe(3)
+    player.check()
+    expect(shown(player)).toBe(0)
+    expect(words(player)).toBe('Choose a bin for every item first.')
+    for (const i of [0, 1]) await put(player, (bins[i] + 1) % 3)
+    for (const i of [3, 4]) await put(player, bins[i])
+    player.check()
+    expect(words(player)).toContain('3 of 5 right.')
+    expect(shown(player)).toBe(0)
+    await put(player, bins[0])
+    expect(shown(player)).toBe(1)
+    await put(player, bins[1])
+    player.check()
+    expect(player.getState()).toMatchObject({ outcome: 'solved', note: { label: 'Got it.' } })
+  })
+
+  it('stays on a position while moves are tried out there', async () => {
+    const { player } = open(item)
+    player.put(0, bins[0])
+    player.explore()
+    await vi.runAllTimersAsync()
+    expect(shown(player)).toBe(0)
+    expect(player.getState().sandbox?.board.fen).toBe(fen(player))
   })
 })
 

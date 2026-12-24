@@ -127,6 +127,26 @@ async function bookTests({ browser, root, key, test, assert, watch, shots }) {
     assert((await fen()) === start, 'another variation starts from the same position')
   })
 
+  await test('book: sorting bishops from different games', async () => {
+    await openStep('bishops-tall-pawn-cures', 7)
+    const pages = page.getByRole('group', { name: 'Positions' }).getByRole('button')
+    const seen = new Set()
+    for (const n of [1, 2, 3, 4, 5]) {
+      await page.waitForSelector(`[data-item="${n - 1}"]`)
+      assert((await page.locator('.sort-item').count()) === 1, 'only the bishop on the board should be asked about')
+      assert((await page.locator('cg-board square.ring-b').count()) === 1, 'the bishop should be framed on the board')
+      seen.add(await fen())
+      if (n === 2) await shot('25-book-sort')
+      await page.locator('.sort-item .toggles button').first().click()
+    }
+    assert(seen.size === 5, 'every bishop should bring its own position')
+    await button('Check').click()
+    await page.waitForSelector('text=2 of 5 right.')
+    await page.waitForSelector('[data-item="2"]')
+    assert((await pages.nth(2).getAttribute('aria-label')) === 'Position 3 of 5, Active, wrong', 'the numbers should say how each answer did')
+    await shot('26-book-sort-checked')
+  })
+
   await test('book: pointing at a move in the text shows it on the board', async () => {
     await openStep('imbalances-material', 3)
     const here = await fen()

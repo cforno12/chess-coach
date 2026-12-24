@@ -106,7 +106,9 @@ export function BookStepView({ step, strict = false, onDone, onResult, continueL
       <div className="stage-board">
         <div className="board-frame">
           {sandbox?.bar && <EvalBar {...sandbox.bar} orientation={side} />}
+          {/* Another item's position is another game: a new board, so that no pieces slide over from the last one. */}
           <Board
+            key={s.shown}
             fen={elsewhere ?? position.fen}
             chess={shown}
             orientation={side}
@@ -266,13 +268,33 @@ function Exercise({ player, s, done }: { player: BookPlayer; s: PlayerState; don
     )
   }
   if (item.t === 'sort') {
+    const lookOf = (i: number) => {
+      const checked = s.checked?.get(i)
+      return checked === undefined ? '' : checked === item.items[i][1] ? 'right' : 'wrong'
+    }
     return (
       <div className="sort">
+        {player.boards && (
+          <div className="toggles sort-pages" role="group" aria-label="Positions">
+            {item.items.map((_, i) => {
+              const look = lookOf(i)
+              const bin = s.bins.get(i)
+              const label = [`Position ${i + 1} of ${item.items.length}`, bin === undefined ? 'not sorted yet' : item.bins[bin], look].filter(Boolean).join(', ')
+              return (
+                <button key={i} className={`btn ghost small ${i === s.shown ? 'on' : ''} ${bin === undefined ? '' : 'sorted'} ${look}`} aria-label={label} aria-pressed={i === s.shown} onClick={() => player.turnTo(i)}>
+                  {i + 1}
+                  {look && <Icon name={look === 'right' ? 'check' : 'cross'} />}
+                </button>
+              )
+            })}
+          </div>
+        )}
         {item.items.map(([, bin], i) => {
-          const checked = s.checked?.get(i)
-          const look = checked === undefined ? '' : checked === bin ? 'right' : 'wrong'
+          if (player.boards && i !== s.shown) return null
+          const look = lookOf(i)
           return (
-            <div key={i} className={`sort-item ${look}`} data-item={i}>
+            // One at a time they share their buttons, so that the keyboard focus stays where it is.
+            <div key={player.boards ? 'shown' : i} className={`sort-item ${look}`} data-item={i}>
               <Html html={text.items[i].text} />
               <div className="toggles" role="group">
                 {item.bins.map((name, b) => (

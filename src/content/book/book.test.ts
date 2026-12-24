@@ -1,16 +1,19 @@
-import { Chess } from 'chess.js'
+import { Chess, type Square } from 'chess.js'
 import { describe, expect, it } from 'vitest'
 import { norm } from '../../ui/notation'
 import { chapters, getLesson, testCards } from '../index'
 import type { BookStep } from '../types'
 import { playSan, scanText, splitMove, stepContext, type Context } from './movetext'
-import type { BookItem, Drawing } from './types'
+import { itemPage, type BookItem, type Drawing } from './types'
 
 const books = chapters.filter((c) => c.test)
 /** Every step of the book lessons and tests. */
 const steps = books.flatMap((c) => [...c.lessons.flatMap((l) => l.steps), ...testCards(c)!]) as BookStep[]
 
 const SQUARE = /^[a-h][1-8]$/
+/** "White’s c4-bishop" */
+const NAMED_PIECE = /(White|Black)’s ([a-h][1-8])-(pawn|knight|bishop|rook|queen|king)/g
+const PIECES: Record<string, string> = { pawn: 'p', knight: 'n', bishop: 'b', rook: 'r', queen: 'q', king: 'k' }
 /** The markup the texts may use. Anything else in angle brackets, and any entity, is a slip. */
 const MARKUP = /<\/?(?:p|b|i|ol|ul|li)>|<br>|<p class="(?:how|rule)">|<ol class="(?:imb|steps3)">|<b class="vo [mpo]">/g
 
@@ -35,7 +38,6 @@ const NO_POSITION = {
   'bishops-tall-pawn#4': '…Bxh4',
   'bishops-tall-pawn-cures#1': '13…Re8 Bh6 13…Re8',
   'bishops-tall-pawn-cures#5': '17.Bh6??',
-  'bishops-tall-pawn-cures#7': '11.Bc1 17.f6',
   'bishops-opposite-bishops#1': '…Bxh5',
   'bishops-opposite-bishops#4': '34.Nxe5 Kd6 34.Kc4',
   'bishops-test#0': '3.Nxf6+ Nxf6 4.Bg5',
@@ -72,7 +74,12 @@ function texts(item: BookItem): Text[] {
   add(spine.at(-1)!, item.after?.text)
   if ('q' in item) add(here, item.q)
   if (item.t === 'choice') add(here, ...item.opts.flatMap((o) => [o.x, o.fb]))
-  if (item.t === 'sort') add(here, ...item.items.flatMap(([text, , why]) => [text, why]))
+  if (item.t === 'sort') {
+    item.items.forEach(([text, , why], i) => {
+      const own = stepContext(itemPage(item, i))
+      for (const html of [text, why]) out.push({ html, ctx: own, at: own.spine[own.start] })
+    })
+  }
   if (item.t === 'square') add(here, item.nudge, ...Object.values(item.near ?? {}))
   if (item.t === 'line') {
     item.lines.forEach((l, tab) => {
@@ -132,7 +139,18 @@ function problems(item: BookItem): string[] {
   if (item.t === 'sort') {
     unique(item.bins, 'bins')
     item.bins.forEach(plain)
-    for (const [text, bin] of item.items) need(item.bins[bin], `"${text}" has no bin`)
+    item.items.forEach(([text, bin], i) => {
+      need(item.bins[bin], `"${text}" has no bin`)
+      const page = itemPage(item, i)
+      const c = new Chess(page.fen)
+      for (const san of page.pre ?? []) need(playSan(c, san), `"${text}": ${san} is illegal`)
+      drawing(page, `"${text}"`)
+      // A piece the item names has to be on the board while the item is shown.
+      for (const [name, side, sq, type] of text.matchAll(NAMED_PIECE)) {
+        const piece = c.get(sq as Square)
+        need(piece?.type === PIECES[type] && piece.color === (side === 'White' ? 'w' : 'b'), `"${text}": there is no such piece as ${name}`)
+      }
+    })
   }
   if (item.t === 'move') {
     for (const { ok, okfb = {}, alt = {}, wrong = {}, reply } of item.seq) {

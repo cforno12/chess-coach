@@ -43,6 +43,12 @@
 .option.picked .opt-key { background: var(--rule); color: var(--panel); }
 
 .sort { display: flex; flex-direction: column; gap: 10px; }
+/* one item at a time, each with its own position: the numbers lead from one to the next */
+.sort-pages { margin: 0; }
+.sort-pages .btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 40px; }
+.sort-pages .sorted:not(.on) { background: var(--panel-2); border-color: var(--rule); }
+.sort-pages .right:not(.on) { border-color: var(--good); color: var(--good); }
+.sort-pages .wrong:not(.on) { border-color: var(--bad); color: var(--bad); }
 .sort-item { padding: 10px 12px 4px; border: 1.5px solid var(--rule-soft); }
 .sort-item.right { border-color: var(--good); }
 .sort-item.wrong { border-color: var(--bad); }
