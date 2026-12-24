@@ -4,7 +4,8 @@ import { bookChapter } from '../book/chapter'
    Positions and moves come from the book's diagrams; the explanations are paraphrased study notes. The content started
    as that of chapters/part1.js in cforno12/reassess-chess, so a correction belongs in both places. It has moved on since:
    exercises whose answer an earlier card had already given ask something else, Topalov's plan is a question, the book's
-   3…Qxc6+ line and its remark on the c7-pawn are in, and the last lesson ends with a checklist.
+   3…Qxc6+ line and its remark on the c7-pawn are in, each thought in "Who said it?" comes with its position, and the
+   last lesson ends with a checklist.
    Steps are numbered by their place, and saved reviews go by that number: change a step where it is, or add one at the
    end of its lesson. */
 
@@ -577,15 +578,19 @@ export default bookChapter({
         'Qf6|Silman’s move for Black, and very strong. (16.Nd5 Rxd5 17.cxd5 Re8 doesn’t save White.)',
         'O-O','Nxe2+','Qxe2',
         'Bd3|Black wins material. Imbalances beat engine-parroting and threat-counting.' ] } ] },
-    { t: 'sort', fen: D.d17, pre: ['Bd2','Nxd2','Nxd2','Nd4','Rc1','O-O','Nf1','Qg5','Ne3','Rad8','h4','Qf6','O-O','Nxe2+','Qxe2','Bd3'], title: 'Who said it?',
-      q: 'Match each (paraphrased) thought to its thinker.',
+    { t: 'sort', fen: D.start, pre: ['e4','d5','exd5','Nf6','c4','c6'], orient: 'b', title: 'Who said it?',
+      q: 'Five moments of the game, one at a time. Who had this (paraphrased) thought?',
       bins: ['Metallic','Pink','Orange'],
       items: [
-        ['“We’re 0.26 up and a pawn ahead. Still looks nice for us.”', 0, 'A number with no understanding behind it.'],
-        ['“Any threats? No? Then let’s castle and win the pawn-up endgame.”', 1, 'Only threats and material.'],
-        ['“…e5 weakens d5, but he’s too far behind in development to use it.”', 2, 'Weighing a static weakness against a dynamic plus.'],
-        ['“I didn’t understand those moves. Let’s just castle!”', 1, 'Caveman basics: attack, defend, threats and calculation.'],
-        ['“…Bf5 targets his weak d3-pawn and prepares …e4.”', 2, 'A move chosen because of the imbalances.'] ] },
+        ['After 3…c6: “We’re 0.26 up and a pawn ahead. Still looks nice for us.”', 0, 'A number with no understanding behind it.'],
+        ['After 5.Nc3: “Any threats? No? Then let’s castle and win the pawn-up endgame.”', 1, 'Only threats and material.',
+          { fen: D.d16, pre: ['Nc3'] }],
+        ['After 5…e5: “…e5 weakens d5, but he’s too far behind in development to use it.”', 2, 'Weighing a static weakness against a dynamic plus.',
+          { fen: D.d16, pre: ['Nc3','e5'] }],
+        ['After 6…Bf5: “…Bf5 targets his weak d3-pawn and prepares …e4.”', 2, 'A move chosen because of the imbalances.',
+          { fen: D.d16, pre: ['Nc3','e5','d3','Bf5'] }],
+        ['After 8…Nxe4, on hearing 9.Be3 Bb4 10.Qb3 Qf6 11.Rc1 Bh3: “I didn’t understand those moves. Let’s just castle!”', 1, 'Caveman basics: attack, defend, threats and calculation.',
+          { fen: D.d16, pre: ['Nc3','e5','d3','Bf5','Nf3','e4','dxe4','Nxe4'] }] ] },
     { t: 'read', fen: D.d17, pre: ['Bd2','Nxd2','Nxd2','Nd4','Rc1','O-O','Nf1','Qg5','Ne3','Rad8','h4','Qf6','O-O','Nxe2+','Qxe2','Bd3'], title: 'Be Mr. Orange',
       body: `<p><b class="vo m">Mr. Metallic</b> is the engine pandemic: fans parrot “Topalov is 1.02 up!” without understanding why. Ask him “What’s going on here?” and he can’t answer. <b>A chess engine can be very useful, but it can also become a crutch that stops you improving.</b></p>
 <p><b class="vo p">Mr. Pink</b> has only caveman basics: attack, defend, threats and calculation. Everyone needs those, but they aren’t enough.</p>

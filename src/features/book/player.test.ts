@@ -160,6 +160,19 @@ describe('sorting items that each have a position', () => {
     expect(marked(player)).toEqual(['g6'])
   })
 
+  it('shows the move that led to a position, unless a piece is marked there', () => {
+    const [, thoughts] = items.find(([id]) => id === 'imbalances-three-thinkers#6')! as [string, BookSort]
+    const { player } = open(thoughts)
+    const last = thoughts.items.map((_, i) => {
+      player.turnTo(i)
+      return player.getState().board.last?.join('')
+    })
+    expect(last).toEqual(['c7c6', 'b1c3', 'e7e5', 'c8f5', 'f6e4'])
+    const bishops = open(item).player
+    bishops.turnTo(4)
+    expect(bishops.getState().board.last).toBeUndefined()
+  })
+
   it('goes back to what still needs an answer', async () => {
     const { player } = open(item)
     player.turnTo(2)

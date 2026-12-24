@@ -145,6 +145,9 @@ async function bookTests({ browser, root, key, test, assert, watch, shots }) {
     await page.waitForSelector('[data-item="2"]')
     assert((await pages.nth(2).getAttribute('aria-label')) === 'Position 3 of 5, Active, wrong', 'the numbers should say how each answer did')
     await shot('26-book-sort-checked')
+    await openStep('imbalances-three-thinkers', 6)
+    await page.waitForSelector('cg-board square.last-move')
+    await shot('27-book-sort-thoughts')
   })
 
   await test('book: pointing at a move in the text shows it on the board', async () => {

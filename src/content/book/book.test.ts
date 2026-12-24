@@ -28,7 +28,6 @@ const NO_POSITION = {
   'imbalances-initiative#2': '…Qxf2+',
   'imbalances-planning#1': 'Bd6 Re6 Ne4',
   'imbalances-three-thinkers#2': '4…Nxc6',
-  'imbalances-three-thinkers#6': '…e5 …e4',
   'imbalances-talk-to-the-board#1': '…g6',
   'imbalances-talk-to-the-board#3': 'Qh6+',
   'imbalances-talk-to-the-board#4': 'Qh8+ Qf6',

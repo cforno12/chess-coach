@@ -614,9 +614,10 @@ function itemText(item: BookSort, i: number) {
   return { text: linkText(text, ctx, fen), why: linkText(why, ctx, fen) }
 }
 
-/** Without the move that led to the position: its squares would stand out as much as the piece the item is about. */
+/** The move that led to the position shows only if nothing is marked: it would stand out as much as the marked piece. */
 function itemBoard(page: BookItem): ItemBoard {
-  return { board: { fen: opening(page).fen }, arrows: page.arrows ?? [], marks: page.marks ?? {} }
+  const board = opening(page)
+  return { board: page.marks ? { fen: board.fen } : board, arrows: page.arrows ?? [], marks: page.marks ?? {} }
 }
 
 function playThrough(fen: string, moves: string[]): LineMove[] {
