@@ -3,9 +3,11 @@ import { bookChapter } from '../book/chapter'
 /* "How to Reassess Your Chess", Part Two, chapter "Bishops / Speed Demons of the Diagonals" (pp. 54–76), with its tests
    (answers pp. 443–455).
    Positions and moves come from the book's diagrams; the explanations are paraphrased study notes. The content is that
-   of chapters/part2.js in cforno12/reassess-chess, so a correction belongs in both places. Two things differ: the text
-   for a passed test no longer names the next chapter of the book, and each bishop to sort in "Active, useful or
-   Tall-Pawn?" comes with its own position. */
+   of chapters/part2.js in cforno12/reassess-chess, so a correction belongs in both places. Three things differ: the text
+   for a passed test no longer names the next chapter of the book, the exercises on diagrams 49, 51, 56 and 63 don't
+   name the idea behind the move, and each bishop to sort in "Active, useful or Tall-Pawn?" comes with its own position.
+   The idea is explained once the move is found, not in the question, the title or the card before it. On diagram 56,
+   17.Bf3 is accepted too. */
 
 const D = {
   d48: 'r1bq1rk1/pp1nbppp/2pp1n2/4p3/P1BPP3/2N2N2/1PP2PPP/R1BQR1K1 b - - 0 1',
@@ -98,10 +100,10 @@ export default bookChapter({
       near: { d3: 'Black’s e4-pawn covers d3.', f3: 'Black’s e4-pawn covers f3.', f1: 'That’s a retreat, not a job.' },
       nudge: 'Look along the a2–g8 diagonal. Something of White’s own is standing on the square.',
       after: { arrows: [['e2','c4','g']], marks: { c4: 'g' },
-        text: 'c4, where White’s own pawn stands. From there the bishop would be incredibly active. So the pawn has to go.' } },
+        text: 'c4, where White’s own pawn stands. From there the bishop would be incredibly active.' } },
     { t: 'move', fen: D.d49, title: 'Not this time!',
-      q: 'White to move. Clear the way for the bishop.',
-      seq: [ { ok: ['c5'], hints: ['The c4-pawn is in the bishop’s way.', 'Push it, even if it costs a pawn.'] } ],
+      q: 'White to move. Find the strongest move.',
+      seq: [ { ok: ['c5'], hints: ['Which square does the e2-bishop dream of?', 'Clear the way for the bishop, even if it costs a pawn.'] } ],
       after: { arrows: [['e2','c4','g'],['d2','d7','g']],
         text: '1.c5! The kind of move that makes teachers proud: the slacker on e2 will jump to c4, and the pawn sacrifice also blows open the d-file for the doubled rooks.' } },
     { t: 'line', fen: D.d49, pre: ['c5'], title: 'From lump of wood to slayer',
@@ -116,16 +118,16 @@ export default bookChapter({
           'Bb3|White is winning.' ] },
         { name: '2…Nxd6', moves: ['Rad8', 'cxd6', 'Nxd6', 'Qd4', 'a6', 'Bc4+', 'Nxc4', 'Qxd8', 'Rxd8', 'Rxd8+', 'Kf7', 'R1d7|Game over.'] } ] },
     { t: 'move', fen: D.d50, title: 'Ruler of the b1–h7 diagonal',
-      body: '<p>Two more things an active bishop does: it stops enemy passed pawns from a distance, and it can serve as a “catapult” for its queen. First, a highly exaggerated position.</p>',
+      body: '<p>An active bishop can do two more things for you. Here’s the first, in a highly exaggerated position.</p>',
       q: 'White to move and win.',
       seq: [ { ok: ['d6'], hints: ['Black’s passed pawns all have to cross the b1–h7 diagonal.', 'Run with your own passed pawn.'] } ],
       after: { marks: { b1: 'g', c2: 'g', d3: 'g', d8: 'y' },
-        text: 'The bishop stamps the whole b1–h7 diagonal with its authority: nothing may safely step there. Meanwhile White’s lone pawn waltzes to d8 and makes a new queen.' } },
-    { t: 'move', fen: D.d51, title: 'The catapult',
-      q: 'White to move. Use the light-squared bishop to throw your queen deep into Black’s position.',
-      seq: [ { ok: ['Qe4'], hints: ['Line the queen up behind the bishop.', 'Aim at h7.'] } ],
+        text: 'An active bishop stops enemy passed pawns from a distance. This one stamps the whole b1–h7 diagonal with its authority: nothing may safely step there. Meanwhile White’s lone pawn waltzes to d8 and makes a new queen.' } },
+    { t: 'move', fen: D.d51, title: 'A more everyday position',
+      q: 'White to move. Find the strongest move.',
+      seq: [ { ok: ['Qe4'], hints: ['Aim at h7.', 'Line the queen up behind the bishop.'] } ],
       after: { arrows: [['e4','h7','g']],
-        text: '1.Qe4! A common but important idea. The queen uses its bishop as a catapult (usually called a battery, a term Silman avoids because it reminds him of a marital debacle) to land deep and decisively on h7. It’s also known as “riding the Bishop’s vapors.”' } },
+        text: '1.Qe4! A common but important idea, and the second thing an active bishop can do for you: the queen uses it as a catapult (usually called a battery, a term Silman avoids because it reminds him of a marital debacle) to land deep and decisively on h7. It’s also known as “riding the Bishop’s vapors.”' } },
     { t: 'line', fen: D.d51, pre: ['Qe4'], title: 'Riding the vapors',
       lines: [
         { name: '1…f5', moves: [
@@ -220,11 +222,12 @@ export default bookChapter({
         { name: '3.Bg1', moves: ['bxc3+', 'Kc4', 'Bg1', 'a3', 'Bh2', 'a2', 'Kb2', 'a1=Q+', 'Kxa1', 'Kxc3', 'Kb1', 'Kd2', 'Bg1', 'Ke2', 'Kc1', 'Kf1', 'Kd2', 'Kxg1', 'Ke3', 'Kg2|…and f2 falls.'] },
         { name: '3.Kb2', moves: ['bxc3+', 'Kc4', 'Kb2', 'a3+', 'Kxa3', 'Kxc3', 'Ka4', 'Kd3', 'Kb4', 'Ke2', 'Bg1', 'Kf1|0–1.'] } ] },
     { t: 'move', fen: D.d56, title: 'Daniel S–Gong, ICC 2007',
-      body: '<p>The most common kind of entombed bishop. Silman taught his student Daniel S the Botvinnik setup in the English Opening and pointed out a typical device. To his surprise, it turned up in many of Daniel’s blitz games and reeled in one point after another. Here Black has badly misplayed the opening.</p>',
-      q: 'White to move. Bury the g7-bishop.',
-      seq: [ { ok: ['f6'], hints: ['A pawn can attack the bishop.', 'Its only retreat buries it on h8.'] } ],
+      body: '<p>Silman taught his student Daniel S the Botvinnik setup in the English Opening and pointed out a typical device. To his surprise, it turned up in many of Daniel’s blitz games and reeled in one point after another. Here Black has badly misplayed the opening.</p>',
+      q: 'White to move. What’s the device?',
+      seq: [ { ok: ['f6'], alt: { Bf3: 'Daniel played this too, one move later. The device comes first.' },
+        hints: ['Which Black piece could White bury for the rest of the game?', 'A pawn can attack the g7-bishop, and its only retreat is h8.'] } ],
       after: { marks: { h8: 'r' },
-        text: '17.f6 forces the bishop to h8, where it lies like someone buried alive for the rest of the game. With, in effect, a piece more, White can play anywhere: 17…Bh8 18.Bf3 Nf4 19.Bxf4 exf4 20.Nexf4 Ne5 21.Ne7+, 1–0.' } },
+        text: '17.f6 forces the bishop to h8, where it lies like someone buried alive for the rest of the game: the most common kind of entombed bishop. With, in effect, a piece more, White can play anywhere: 17…Bh8 18.Bf3 Nf4 19.Bxf4 exf4 20.Nexf4 Ne5 21.Ne7+, 1–0.' } },
     { t: 'choice', multi: true, fen: D.d57, title: 'Grischuk–Bauer, Port Barcares 2005',
       body: '<p>Entombed bishops are the exception. The most common Tall-Pawns are simply trapped behind, and blocked by, their own pawns.</p>',
       q: 'White to move. Why is Black’s g6-bishop a Tall-Pawn? Tick all that apply.',
@@ -371,11 +374,10 @@ export default bookChapter({
           'exd5', 'e6', 'd4|(3…Bh7 4.Kf6.)', 'Kf6', 'd3', 'e7', 'Kd7', 'c6+', 'Ke8', 'c7|A pawn queens.' ] },
         { name: '2…Kxd5', moves: ['Bg8', 'd5+', 'Kxd5', 'Kd7', 'Bf7', 'c6', 'Be8+', 'Kxe8', 'Kxc6', 'Ke7', 'Kd5', 'Kd7'] } ] },
     { t: 'move', fen: D.d63, title: 'Reprintsev–Guo, Ottawa 2007',
-      body: `<p>If you have an extra pawn or two and opposite-colored bishops might make winning a nightmare, go out of your way to exchange one of the bishops. It sounds obvious, but Silman has seen many players miss the chance and pay for it with a lost half point.</p>
-<p>Here White has a solid extra pawn and the superior king, which would love to rush in via Kd3–c4–b5–a6. But the d4-pawn is under pressure, a possible …Nc7 would keep White’s king out of b5, and the bishops are of opposite colors.</p>`,
-      q: 'White to move. End the opposite-bishops “threat”.',
-      seq: [ { ok: ['Bxe6'], hints: ['Which Black piece can the bishop take?', 'Snap off the knight.'] } ],
-      after: { text: '29.Bxe6! fxe6 30.Nf4 (threatening Ng6+ and tying Black’s king to e6) 30…Bg7 31.a4 e5 32.dxe5 dxe5 (32…Bxe5 33.Ng6+ and 34.Nxe5 leads to a hopelessly lost king-and-pawn ending) 33.Nd5+ Kd6 34.Kc4, 1–0. No muss, no fuss.' } },
+      body: '<p>White has a solid extra pawn and the superior king, which would love to rush in via Kd3–c4–b5–a6. But the d4-pawn is under pressure, a possible …Nc7 would keep White’s king out of b5, and the bishops are of opposite colors.</p>',
+      q: 'White to move. Find the strongest move.',
+      seq: [ { ok: ['Bxe6'], hints: ['Opposite-colored bishops could make winning a nightmare. Does White have to keep them?', 'Which Black piece can the bishop take?'] } ],
+      after: { text: '29.Bxe6! snaps off the knight and ends the opposite-bishops “threat”. If you have an extra pawn or two and opposite-colored bishops might make winning a nightmare, go out of your way to exchange one of the bishops. It sounds obvious, but Silman has seen many players miss the chance and pay for it with a lost half point. The game went 29…fxe6 30.Nf4 (threatening Ng6+ and tying Black’s king to e6) 30…Bg7 31.a4 e5 32.dxe5 dxe5 (32…Bxe5 33.Ng6+ and 34.Nxe5 leads to a hopelessly lost king-and-pawn ending) 33.Nd5+ Kd6 34.Kc4, 1–0. No muss, no fuss.' } },
     { t: 'choice', multi: true, fen: D.d64, orient: 'b', title: 'With rooks on, the attacker’s friend',
       body: '<p>Opposite bishops raise the defender’s chances in many inferior endings. But the same opposite bishops favor the attacker, in the middlegame or the endgame, once more pieces are on the board.</p>',
       q: 'Black to move. White is two pawns up. What makes Black’s life a living hell? Tick all that apply.',

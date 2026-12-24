@@ -4,8 +4,9 @@ import type { BookColor } from '../book/types'
 /* "How to Reassess Your Chess", Part Two, chapter "Knights / Psychopaths of the Chessboard!" (pp. 31–53), with its tests
    (answers pp. 431–443).
    Positions and moves come from the book's diagrams; the explanations are paraphrased study notes. The content is that
-   of chapters/part2.js in cforno12/reassess-chess, so a correction belongs in both places. Only one phrase differs:
-   the text for a passed test no longer names the next chapter of the book. */
+   of chapters/part2.js in cforno12/reassess-chess, so a correction belongs in both places. Two things differ: the text
+   for a passed test no longer names the next chapter of the book, and the exercises on 11.Nd4 (diagram 32) and 26.b4
+   (diagram 37) don't name the idea behind the move. It is explained once the move is found. */
 
 const D = {
   d20: '8/8/8/P7/1K2nkP1/1P1Bp3/8/8 b - - 0 63',
@@ -260,11 +261,11 @@ ${RULE('Philosophy', 'If one of your minor pieces isn’t earning its keep, put 
 <li><b>Willpower:</b> insisting on turning these elements into reality.</li></ul>
 <p>White also has a central pawn majority, the e-pawn gives him central space, and Black hasn’t castled yet, so he won’t want to start a fight.</p>`,
       marks: { c6: 'y', f5: 'y' } },
-    { t: 'move', fen: D.d32, title: 'Target both squares',
-      q: 'White to move. Which knight move instantly targets both c6 and f5?',
-      seq: [ { ok: ['Nd4'], hints: ['One jump from the right square reaches both c6 and f5.', 'Use the f3-knight.'] } ],
+    { t: 'move', fen: D.d32, title: 'Now the willpower',
+      q: 'White to move. Find the strongest move.',
+      seq: [ { ok: ['Nd4'], hints: ['Which two squares would a White knight love to reach?', 'Target both c6 and f5 with one knight move.'] } ],
       after: { arrows: [['d4','c6','g'],['d4','f5','g']],
-        text: '11.Nd4! (11…Nfxe4? is suicide, opening a road to the uncastled king: 12.Nxe4 Bxe4 13.Bxe4 Nxe4 14.Re1 Nf6 15.Qe2 and the game is over.)' } },
+        text: '11.Nd4! instantly targets both c6 and f5. (11…Nfxe4? is suicide, opening a road to the uncastled king: 12.Nxe4 Bxe4 13.Bxe4 Nxe4 14.Re1 Nf6 15.Qe2 and the game is over.)' } },
     { t: 'line', fen: D.d32, pre: ['Nd4'], title: 'A Godzilla of knights',
       lines: [ { moves: [
         'O-O', 'e5!', 'Bxg2|Now White gains access to the c6-square. (12…Nd5 13.Nc6 also leaves White comfortably better.)',
@@ -342,12 +343,12 @@ ${RULE('Philosophy', 'If one of your minor pieces isn’t earning its keep, put 
         { name: 'Game line', moves: ['Kc1', 'Kd3', 'Kd1', 'c2+', 'Kc1', 'Ke2', 'Kxc2', 'Kf1', 'Kd3', 'Kg2', 'Ke4', 'Kxh1', 'Kf4', 'Kg2', 'Kxg4', 'Kxf2', 'Kh4', 'Ke2', 'g4', 'f2', 'g5', 'f1=Q|0–1.'] },
         { name: '5.Kd2', moves: ['Kc1', 'Kd3', 'Kd1', 'c2+', 'Kc1', 'Ke2', 'Kxc2', 'Kf1', 'Kd2|Trying to keep Black’s king on h1 and h2 also fails.', 'Kg2', 'Ke1', 'Kxh1', 'Kf1', 'Kh2', 'Ke1', 'Kg2', 'Kd2', 'Kxf2'] } ] },
     { t: 'move', fen: D.d37, title: 'Galkin–Romanov, 60th Russian Championship 2007',
-      body: `<p>The most common kind of knight domination: enemy pawns take control of key jump-off points and landing squares, leaving the knight nowhere to go and nothing to do.</p>
-<p>Black’s h5-knight hoped to set up shop on f4, but g2–g3 left it stymied. The b7-knight has high hopes of living large on c5: if White chases it with the b-pawn, it can take on d3 or leap to a4.</p>`,
-      q: 'White to move. Use a little pawn to dominate a big, powerful horse.',
+      body: `<p>Here’s the most common kind of knight domination.</p>
+<p>Black’s h5-knight hoped to set up shop on f4, but g2–g3 left it stymied. The b7-knight still has high hopes.</p>`,
+      q: 'White to move. Find the strongest move.',
       seq: [ { ok: ['b4'], hints: ['Which square does the b7-knight dream of?', 'Take c5 away with a pawn.'] } ],
       after: { marks: { c5: 'r', f4: 'r' },
-        text: '26.b4! The b7-knight has no future on the queenside: it eventually migrated to the kingside via …Nd8, …f6 and …Nf7. Using pawns to limit enemy knights is a very important strategic idea. Get used to it, and watch your opponent’s knights wither.' } }
+        text: '26.b4! Once again, a little pawn dominates a big, powerful horse. The b7-knight dreamed of living large on c5, where it could answer a push of the b-pawn by taking on d3 or leaping to a4. Now it has no future on the queenside: it eventually migrated to the kingside via …Nd8, …f6 and …Nf7. That’s how pawns dominate a knight: they take control of key jump-off points and landing squares, leaving it nowhere to go and nothing to do. Using pawns to limit enemy knights is a very important strategic idea. Get used to it, and watch your opponent’s knights wither.' } }
   ]},
 
   /* ───────────── KNIGHTS 6: STEP BACK ───────────── */
