@@ -82,15 +82,16 @@ export function BookStepView({ step, strict = false, onDone, onResult, continueL
     return () => document.removeEventListener('keydown', onKey)
   }, [stepping, player])
 
-  // Keep the newest words in sight where the panel scrolls.
+  // Keep the newest words in sight where the panel scrolls. A step itself opens at the top, where its question is.
   const panel = useRef<HTMLDivElement>(null)
   const words = useRef<HTMLDivElement>(null)
+  const [firstNote] = useState(s.note)
   useEffect(() => {
     const [box, note] = [panel.current, words.current]
-    if (!box || !note) return
+    if (!box || !note || (s.note === firstNote && !s.comment && !sandbox?.comment)) return
     const below = note.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom + 16
     if (below > 0) box.scrollTop += below
-  }, [s.note, s.comment, sandbox?.comment])
+  }, [firstNote, s.note, s.comment, sandbox?.comment])
 
   const lineLength = player.variations[s.tab]?.length ?? 0
   const checkable = item.t === 'sort' || (item.t === 'choice' && !!item.multi)

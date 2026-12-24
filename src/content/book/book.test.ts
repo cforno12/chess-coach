@@ -162,7 +162,7 @@ describe('lessons and tests from "How to Reassess Your Chess"', () => {
   it('has everything that was imported', () => {
     const size = books.map((c) => [c.id, c.lessons.length, c.lessons.flatMap((l) => l.steps).length, c.test!.questions.length])
     expect(size).toEqual([
-      ['imbalances', 14, 74, 15],
+      ['imbalances', 14, 75, 18],
       ['bishops', 6, 42, 7],
       ['knights', 6, 46, 9],
     ])

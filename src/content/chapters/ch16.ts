@@ -1,10 +1,12 @@
 import { bookChapter } from '../book/chapter'
 
 /* "How to Reassess Your Chess", Part One, chapter "Imbalances: Learning the ABCs" (pp. 3–28).
-   Positions and moves come from the book's diagrams; the explanations are paraphrased study notes. The content is that
-   of chapters/part1.js in cforno12/reassess-chess, so a correction belongs in both places. Two things differ:
-   the first lesson says "jump around from the chapter page" instead of "using the strip above", and "Superior minor
-   piece" keeps the idea of Bc3 and Qd4 for after the exercise that asks for it. */
+   Positions and moves come from the book's diagrams; the explanations are paraphrased study notes. The content started
+   as that of chapters/part1.js in cforno12/reassess-chess, so a correction belongs in both places. It has moved on since:
+   exercises whose answer an earlier card had already given ask something else, Topalov's plan is a question, the book's
+   3…Qxc6+ line and its remark on the c7-pawn are in, and the last lesson ends with a checklist.
+   Steps are numbered by their place, and saved reviews go by that number: change a step where it is, or add one at the
+   end of its lesson. */
 
 const D = {
   d1: 'r1q2rk1/p1p2n1p/P1Pp2p1/3P1p2/3B1P2/3Q2P1/7P/R4RK1 w - - 0 1',
@@ -62,14 +64,14 @@ export default bookChapter({
         { x: 'Black owns the open b-file', fb: 'No rook stands on it yet, and both sides can reach it in one move, so it isn’t a difference.' } ],
       after: { arrows: [['e6','c7','g'],['e6','g7','g'],['e6','f8','g'],['e6','d8','g']], marks: { e7: 'r', a7: 'r', c7: 'r' },
         text: 'Three real imbalances, all in White’s favor. Silman says Black should resign as quickly as possible. You’ll meet each of the ten imbalances in the lessons ahead.' } },
-    { t: 'choice', fen: D.d2, title: 'The key concept',
-      q: 'According to Silman, what should your moves and plans be based on?',
+    { t: 'choice', fen: D.d2, title: 'Which thought comes from the board?',
+      q: 'White to move. Which of these thoughts starts from the imbalances?',
       opts: [
-        { x: 'The imbalance-oriented facts that exist in the position', ok: true },
-        { x: 'What you feel like playing today', fb: 'That’s the “emotional” choice Silman sees in almost every amateur game.' },
-        { x: 'Your favorite style: attack or defense', fb: 'Style is a taste. The board doesn’t care about your taste.' },
-        { x: 'Avoiding anything that looks scary', fb: 'Fear is the third enemy on Silman’s list, after mood and taste.' } ],
-      after: { text: 'Mood, taste and fear are the three things that push players away from the board’s real needs. Imbalances bring you back.' } },
+        { x: '“My knight rules from e6 and a7 is weak, so I’ll bring a rook to b7.”', ok: true },
+        { x: '“I haven’t attacked anyone all day, so I’ll go straight for his king.”', fb: 'That’s mood: the “emotional” choice Silman sees in almost every amateur game.' },
+        { x: '“I like quiet positions, so I’ll trade queens as soon as I can.”', fb: 'That’s taste. The board doesn’t care about your taste.' },
+        { x: '“His queen may break out one day, so I’ll pull my pieces back.”', fb: 'That’s fear. Look at the board: Black is the one with the problems.' } ],
+      after: { text: 'Mood, taste and fear are the three things that push players away from the board’s real needs. A thought that starts from a difference (“my knight is better, that pawn is weak”) already points to a move.' } },
     { t: 'read', fen: D.start, title: 'The ten imbalances',
       body: `<p>Here is the full list. Each one has its own lesson, so work through them in order or jump around from the chapter page.</p>
 <ol class="imb">${IMB.map(x => `<li>${x}</li>`).join('')}</ol>
@@ -98,13 +100,14 @@ export default bookChapter({
         hints: ['The queen can’t go to d4 while the bishop is standing there.', 'Move the bishop backward along the same long diagonal.'] } ],
       nudge: 'Think queen + bishop on the long dark diagonal, aimed at g7.',
       after: { arrows: [['c3','h8','g'],['d3','d4','g']], marks: { g7: 'r' }, text: 'Next comes Qd4: queen and bishop line up on the long diagonal against g7 and Black’s vulnerable king. Add the a7 target and the extra space, and Black is lost.' } },
-    { t: 'square', fen: D.d2, title: 'Find the prisoner',
-      q: 'Same theme, new position. Click the worst piece on the board.',
-      ok: ['e7'],
-      near: { e6: 'That’s the <b>best</b> piece on the board! Look on Black’s side.', c8: 'The queen is passive, but one piece has even less future.', f7: 'The rook is tied down, but look at Black’s bishop.', a8: 'Passive, yes, but look at Black’s bishop.' },
-      nudge: 'Which piece has almost nowhere useful to go?',
+    { t: 'choice', fen: D.d2, title: 'Here to stay',
+      q: 'You know this position from the first lesson. Why can’t Black get rid of the knight on e6?',
+      opts: [
+        { x: 'No Black pawn can attack it, and Black’s bishop only moves on dark squares', ok: true },
+        { x: 'None of Black’s pieces can reach e6, not even his queen or his rooks', fb: 'The queen on c8 already attacks it. But the d5-pawn protects the knight, so taking it would cost Black his queen.' },
+        { x: 'Black could chase it with a pawn, but that would expose his own king', fb: 'Check the pawns. Only a pawn on the d- or f-file could do it, and those on d6 and f5 have already gone past.' } ],
       after: { arrows: [['e6','c7','g'],['e6','d8','g'],['e6','f8','g'],['e6','g7','g']], marks: { e7: 'r', e6: 'g' },
-        text: 'Black’s bishop is caged: its own pawn on d6 blocks one diagonal, and White’s pawns on f4, g5 and h6 smother the other. The e6-knight, which no Black pawn can ever attack, rules the board.' } },
+        text: 'The knight rules the board for as long as it likes. Black’s bishop is caged: its own pawn on d6 blocks one diagonal, and White’s pawns on f4, g5 and h6 smother the other.' } },
     { t: 'read', fen: D.d2, title: 'Compare the minor pieces',
       arrows: [['a1','b1','y'],['b1','b7','y']], marks: { e6: 'g', a7: 'r', c7: 'r' },
       body: `<p>Bishops want <b>open diagonals</b>. Knights want <b>advanced, protected squares</b> that enemy pawns can’t attack. Every time you look at a position, compare your bishop or knight with your opponent’s and ask whose is better, and whether you can widen the gap.</p>
@@ -113,7 +116,7 @@ export default bookChapter({
 
   /* ───────────── 2 PAWN STRUCTURE ───────────── */
   { id: 'pawn-structure', title: 'Pawn structure', n: 2, pages: 'pp. 5–6', steps: [
-    { t: 'choice', fen: D.d3, title: 'Counting isn’t enough',
+    { t: 'choice', fen: D.d3, title: 'Two passed pawns against one',
       q: 'Black is a pawn up and has two passed pawns (a6, d4) to White’s one (b6). Who is better?',
       opts: [
         { x: 'White', ok: true },
@@ -128,18 +131,27 @@ export default bookChapter({
       after: { text: '1.b7 threatens to queen on b8, and Black can’t stop it for long. Play through the finish next.' } },
     { t: 'line', fen: D.d3, title: 'How the pawn scores',
       body: 'Step through the book’s line with ▶ (or your arrow keys).',
-      lines: [ { moves: [
+      lines: [ { name: 'Main line', moves: [
         'b7|Threatening to win a whole rook with 2.b8=Q.',
         'Rb8|Black blockades on b8…',
         'Bxb8|…so the bishop simply removes the blockader.',
         'Rxb8|Black’s other rook takes over on b8.',
-        'Qc6|The queen heads for c8 to support the touchdown. (3…Qxc6+ 4.Rxc6 doesn’t help Black either.)',
+        'Qc6|The queen heads for c8 to support the touchdown. (Trading queens doesn’t help Black either: see the other tab.)',
         'Qd8',
         'Qc8|All White’s pieces work with the pawn to get it to b8.',
         'Be5',
         'Qxd8+',
         'Rxd8',
-        'Rc8|Black resigned: his “extra” passed pawns never moved.' ] } ] },
+        'Rc8|Black resigned: his “extra” passed pawns never moved.' ] },
+        { name: '3…Qxc6+', moves: [
+          'b7','Rb8','Bxb8','Rxb8','Qc6',
+          'Qxc6+|The queens come off, but the b7-pawn still ties Black down.',
+          'Rxc6','Be5','Rc8+','Kg7',
+          'f4|White pushes the bishop off the long diagonal…',
+          'Bd6',
+          'Rxb8|…and cashes in: he keeps a rook against a bishop.',
+          'Bxb8','Ra1','d3',
+          'Kf3|This stops the d-pawn. Next come Rxa6 and Ra8, and the b7-pawn decides after all.' ] } ] },
     { t: 'square', fen: D.d4, title: 'Find the target',
       q: 'New position. Click Black’s weakest pawn.',
       ok: ['e6'],
@@ -172,7 +184,7 @@ export default bookChapter({
 
   /* ───────────── 3 SPACE ───────────── */
   { id: 'space', title: 'Space', n: 3, pages: 'pp. 6–7', steps: [
-    { t: 'choice', fen: D.d5, title: 'Gasping for air',
+    { t: 'choice', fen: D.d5, title: 'Size up Black’s camp',
       q: 'Look at Black’s pieces. How would you describe Black’s position?',
       views: [ { label: 'Pieces only' }, { label: 'Show territory', overlay: 'territory', text: 'Shaded squares are each side’s territory: the squares behind its own pawn front on every file.' } ],
       opts: [
@@ -186,7 +198,7 @@ export default bookChapter({
       seq: [ { ok: ['c5','g5','Rcg1','Rh1'],
         okfb: { c5: 'Queenside entry: c4–c5 opens lines and grabs even more space.', g5: 'Kingside slaughter: g4–g5 rips open lines toward Black’s king.', Rcg1: 'A rook behind the g4–g5 break.', Rh1: 'A rook ready for the h-file once g4–g5 comes.' },
         hints: ['The side with more space avoids trades and opens a path into the enemy camp.', 'Look for a pawn advance on either wing, or a rook that supports one.'] } ],
-      nudge: 'That doesn’t help White break in. Look for a pawn advance that gains even more space, or a rook that supports one.',
+      nudge: 'The book opens lines with the c-pawn or the g-pawn, or first puts a rook behind the advance.',
       after: { text: 'Silman’s suggestions are 1.c5, 1.g5, 1.Rcg1 and 1.Rh1. They prepare a queenside entry via c4–c5 or a kingside slaughter via g4–g5, pawn advances that demand even more space.' } },
     { t: 'choice', fen: D.d5, title: 'Who wants to trade?',
       q: 'In a cramped position, which side usually wants to exchange pieces?',
@@ -266,10 +278,10 @@ export default bookChapter({
       body: '<p>Both minor pieces are in trouble. Black’s e7-bishop is boxed in by its own pawns. White’s knight sits on c1, far from the action, but a knight doesn’t have to stay there.</p>',
       q: 'Click the dream square for White’s knight.',
       ok: ['e6'],
-      near: { d5: 'A mansion: a great square no Black pawn can attack. But there’s an even better one nearby.', f4: 'A nice stepping stone, but think bigger.', e5: 'Black’s d6 and f6 pawns control e5.', c6: 'That’s not one of the two squares the book picks out for the knight. Look closer to the center.' },
+      near: { d5: 'A mansion: a great square no Black pawn can attack. But there’s an even better one nearby.', f4: 'A nice stepping stone, but think bigger.', e5: 'Black’s d6 and f6 pawns control e5.', c6: 'It’s a hole too, but the knight can’t get there: Black’s pawns guard a5, b4, d4 and e5. Look closer to his king.' },
       nudge: 'A hole is a square no enemy pawn can ever attack. Where is the deepest one?',
       after: { marks: { e6: 'y', d5: 'y', e7: 'r' },
-        text: 'Two holes beckon: the mansion on d5 and the mega-mansion on e6. On e6 the knight is protected by the f5-pawn, and no Black pawn can ever chase it away.' } },
+        text: 'Two holes beckon: the mansion on d5 and the mega-mansion on e6. On e6 the knight is protected by the f5-pawn, and no Black pawn can ever chase it away. Nor can Black trade it for his bishop, which only moves on dark squares.' } },
     { t: 'move', fen: D.d8, title: 'Plan the journey',
       q: 'Once you know the destination, finding the path is easy. Make the first step.',
       seq: [ { ok: ['Nd3'], alt: { Ne2: 'Also good, the book says. The main route is Nd3–f4–e6.' },
@@ -286,15 +298,14 @@ export default bookChapter({
   { id: 'development', title: 'Lead in development', n: 7, pages: 'pp. 9–10', steps: [
     { t: 'line', fen: D.start, title: 'A gambit is a trade',
       body: 'Opening gambits trade material for development. Step through.',
-      lines: [ { moves: ['e4','c5','d4','cxd4','c3|A gambit: White offers a pawn for quick development.','dxc3','Nxc3','Nc6','Nf3','d6','Bc4|White’s pieces fly out. Black has to be careful.'] } ] },
-    { t: 'choice', fen: D.start, pre: ['e4','c5','d4','cxd4','c3','dxc3','Nxc3','Nc6','Nf3','d6','Bc4'], orient: 'b', title: 'What did White get?',
-      q: 'White is a pawn down. What does he have for it?',
+      lines: [ { moves: ['e4','c5','d4','cxd4','c3|A gambit: White offers a pawn for quick development.','dxc3','Nxc3','Nc6','Nf3','d6','Bc4|Count the pieces in play: three for White, one for Black. White’s others can come out faster too.'] } ] },
+    { t: 'choice', fen: D.start, pre: ['e4','c5','d4','cxd4','c3','dxc3','Nxc3','Nc6','Nf3','d6','Bc4'], orient: 'b', title: 'A pawn up, two pieces behind',
+      q: 'You’re Black. What should you aim for over the next few moves?',
       opts: [
-        { x: 'A lead in development', ok: true },
-        { x: 'A better pawn structure', fb: 'White has given up his c- and d-pawns. Structure isn’t the point here.' },
-        { x: 'The bishop pair', fb: 'Both sides still have both bishops.' },
-        { x: 'Nothing. It’s just a lost pawn', fb: 'Look at the pieces: White’s are out, Black’s are mostly at home.' } ],
-      after: { text: 'This is the material vs. development imbalance behind every gambit. The side behind in development should keep things closed until the king is castled and the other pieces join in.' } },
+        { x: 'Keep the position closed until your king has castled', ok: true },
+        { x: 'Win a second pawn while White is busy developing', fb: 'That’s how gambits get their quick wins: every capture opens another line for White’s pieces.' },
+        { x: 'Open the center to get your own bishops into play', fb: 'Open lines help the side with more pieces out, and that’s White: three against one.' } ],
+      after: { text: 'This is the material vs. development imbalance behind every gambit. Black’s extra pawn will still be there later, but White’s lead won’t. So keep things closed until the king is castled and the other pieces join in.' } },
     { t: 'move', fen: D.d9, orient: 'b', title: 'Keep it closed',
       body: '<p>Black played 6…Nf6?! (6…e6 and 6…a6 were more prudent), and White hit back with <b>7.e5!</b>, offering a second pawn to rip open the center.</p>',
       q: 'Black to move. Find the reply that refuses to open the position.',
@@ -374,7 +385,7 @@ export default bookChapter({
       seq: [
         { ok: ['Nxf7'], reply: 'Kxf7', say: 'This rips away the king’s shelter. 1…Qc7 2.Nxh8 was the lesser evil, but Black’s game is over either way.',
           hints: ['Which Black pawn is shielding the king?', 'Sacrifice a knight on f7.'] },
-        { ok: ['Qxe6+'], reply: 'Kg6', say: 'The queen crashes in with check.',
+        { ok: ['Qxe6+'], reply: 'Kg6', say: 'The queen crashes in with check. (2…Kf8 3.Qf7# is even quicker.)',
           hints: ['The queen’s path to e6 is clear now.', 'Capture on e6 with check.'] },
         { ok: ['Bd3+'], reply: 'Kh5', say: 'Another piece joins with check.',
           hints: ['Bring a bishop in with check.', 'The c4-bishop can check from d3.'] },
@@ -434,9 +445,9 @@ export default bookChapter({
         { x: 'Black’s counterplay is on the kingside (Bd6, Re6, Ne4 and queen all eye it)', ok: true },
         { x: 'Black’s d6-bishop is a key piece: it guards c7 and supports any kingside attack', ok: true },
         { x: 'White’s b2-bishop is inactive', ok: true },
-        { x: 'Black’s b7-bishop is his best piece', fb: 'It’s blocked by Black’s own pawn on d5. The d6-bishop is the one doing the work.' },
+        { x: 'Black’s b7-bishop is his best piece', fb: 'It only defends d5, and that pawn blocks its diagonal. The d6-bishop is the one doing the work.' },
         { x: 'The e4-knight is on a permanent outpost: White can never challenge it', fb: 'White’s d3-bishop can take it at any moment, so it’s no permanent post.' } ],
-      after: { marks: { b2: 'r', d6: 'y', c7: 'r', d5: 'r' }, text: 'With this breakdown in hand, one idea jumps out: swap White’s worst piece for one of Black’s best.' } },
+      after: { marks: { b2: 'r', d6: 'y', c7: 'r', d5: 'r' }, text: 'Why is c7 weak if Black can push it? Because White’s b5-pawn takes on c6 either way (en passant after …c5), which leaves Black with a weak pawn on b6 and a hole on b5.<br>With this breakdown in hand, one idea jumps out: swap White’s worst piece for one of Black’s best.' } },
     { t: 'move', fen: D.d13, title: 'Trade your worst for their best',
       q: 'Exchange White’s worst piece for one of Black’s best.',
       seq: [ { ok: ['Ba3'], hints: ['White’s worst piece is the b2-bishop, staring at its own d4-pawn.', 'Black’s best is the d6-bishop. Offer a trade on the a3–f8 diagonal.'] } ],
@@ -447,15 +458,22 @@ export default bookChapter({
         'Ba3!|White forces the exchange of his worst piece for the critical d6-bishop.',
         'Rc8',
         'Bxd6',
-        'cxd6|16…Rxd6 would leave c7 as a permanent worry. After …cxd6 that problem is gone and e5 is covered, but d5 is weak for the rest of the game.',
+        'cxd6|16…Rxd6 would leave c7 as a permanent worry. After …cxd6 that problem is gone and e5 is covered, which ends all Nf3–e5–c6 ideas. But d5 is weak for the rest of the game.',
         'Rc1',
         'Ndf6',
         'h3|Quiet and patient. Topalov: this isn’t about concrete lines, but about clear positional weaknesses.' ] } ] },
-    { t: 'read', fen: D.d14, title: 'Topalov’s plan',
-      arrows: [['f2','f3','g'],['d3','c2','b'],['c2','b3','b'],['b3','d5','r'],['g2','g4','y'],['h3','h4','y']], marks: { d5: 'r', e4: 'y' },
-      body: `<p>Topalov, one of the most aggressive players in the world, says he knew it didn’t matter how long it took: eventually the rooks would come off and Black’s structural problems would stand out even more.</p>
-<p>His plan: trade rooks on the c-file, <b>chase the e4-knight with f2–f3</b>, bring the bishop to b3, <b>pressure d5 with two pieces</b>, and <b>push the kingside pawns</b>.</p>
-<p>Every part of it comes straight from the imbalances. Knights need advanced squares, so kick the knight. d5 is weak, so aim at it. Gaining kingside space adds another plus.</p>` },
+    { t: 'choice', multi: true, fen: D.d14, title: 'Build Topalov’s plan',
+      body: '<p>Topalov, one of the most aggressive players in the world, says he knew it didn’t matter how long this took.</p>',
+      q: 'Look past the next move. Which ideas belong in White’s long-term plan? Tick all that apply.',
+      opts: [
+        { x: 'Chase the e4-knight away with f2–f3', ok: true },
+        { x: 'Aim two pieces at the d5-pawn, with the bishop on b3', ok: true },
+        { x: 'Trade the rooks on the c-file', ok: true },
+        { x: 'Gain space by pushing the kingside pawns', ok: true },
+        { x: 'Trade the d3-bishop for the e4-knight', fb: 'Black takes back with the d-pawn, and his weakness on d5 is gone. Chase the knight instead.' },
+        { x: 'Go for a quick mating attack, his specialty', fb: 'That’s taste. Black’s weaknesses are here to stay, so the board asks for a slow buildup.' } ],
+      after: { arrows: [['f2','f3','g'],['d3','c2','b'],['c2','b3','b'],['b3','d5','r'],['g2','g4','y'],['h3','h4','y']], marks: { d5: 'r', e4: 'y' },
+        text: 'Every part comes straight from the imbalances. Knights need advanced squares, so kick the knight. d5 is weak, so aim at it. Once the rooks are off, Black’s structural problems stand out even more. And kingside space is one more plus.' } },
     { t: 'line', fen: D.d14, title: 'The plan in action',
       body: 'Watch each move serve the plan. After move 32 it becomes a time-trouble scramble.',
       lines: [ { moves: [
@@ -536,7 +554,7 @@ export default bookChapter({
         `Nc3|${M('A pity: the other recapture was +0.72. Still, a pawn is a pawn.')}<br>${P('We’re a pawn up. Any threats? Just …Bg4. Get our guys out, castle, and win the endgame.')}`,
         `e5|${R('More control of d4, and my bishop is free. It weakens d5, but he’s too far behind in development to use it for a long time.')}<br>${M('+0.09. Still in charge, still a pawn up.')}`,
         `d3|${P('This stops …e4 after Nf3. Then Nf3, Be2, castle, and on to glory.')}`,
-        `Bf5|${R('It targets his weakness on d3 and prepares a well-timed …e4. …Qd7 and …0-0-0 could pile up on d3 later.')}`,
+        `Bf5|${R('It targets his weakness on d3 and prepares a well-timed …e4. …Qd7 and …0-0-0 could pile up on d3 later. I don’t want to trade my dark-squared bishop on c3: the b-pawn would take back and cover the d4-hole.')}`,
         `Nf3|${P('Can we make threats? Qf3 runs into …Nd4. Just develop, castle, and slide into the pawn-up endgame.')}`,
         `e4|${R('His king is still in the middle, so I’ll play aggressively.')}<br>${M('8.Nh4 keeps us 0.17 ahead. We’re doing well after 8…Bg4 9.f3 exf3 10.Nxf3 Bc5 11.Qe2+!')}<br>${P('No way. 11…Kd7! and …Re8 scares me to death. Take on e4.')}`,
         `dxe4|${R('Any opening of the position favors my lead in development.')}`,
@@ -556,7 +574,7 @@ export default bookChapter({
         'Qg5|(13…Qb6 might have been best.)',
         'Ne3','Rad8',
         'h4|It turns out we were following a real game: B. Savchenko–K. Asrian, Moscow 2007.',
-        'Qf6|Very strong.',
+        'Qf6|Silman’s move for Black, and very strong. (16.Nd5 Rxd5 17.cxd5 Re8 doesn’t save White.)',
         'O-O','Nxe2+','Qxe2',
         'Bd3|Black wins material. Imbalances beat engine-parroting and threat-counting.' ] } ] },
     { t: 'sort', fen: D.d17, pre: ['Bd2','Nxd2','Nxd2','Nd4','Rc1','O-O','Nf1','Qg5','Ne3','Rad8','h4','Qf6','O-O','Nxe2+','Qxe2','Bd3'], title: 'Who said it?',
@@ -575,7 +593,7 @@ export default bookChapter({
   ]},
 
   /* ───────────── TALK TO THE BOARD ───────────── */
-  { id: 'talk-to-the-board', title: 'Talk to the board', pages: 'pp. 23–27', steps: [
+  { id: 'talk-to-the-board', title: 'Talk to the board', pages: 'pp. 23–28', steps: [
     { t: 'read', fen: D.d18, title: 'Your internal dialogue',
       body: `<p>Most players stare at the board thinking “I go there, he goes there…” That’s pure calculation, driven by fear, aggression, or the hunt for <i>anything</i> that seems reasonable.</p>
 <p>Silman’s test: at any moment, could you <b>lecture someone about the pros and cons of the position for both sides</b>? If not, finding the right move is like asking for driving directions to an unknown place.</p>
@@ -611,7 +629,7 @@ export default bookChapter({
         'Bc5|<b>Black:</b> My king is in the center, so no 14…Nxe5?? 15.Nxe5 Bxe5 16.Bb5+. But I don’t mind trading dark-squared bishops.',
         'Bf8|<b>White:</b> I won’t take on f8, because that helps his king reach g7. Instead 15.Qc1, intending Bxf8 and Qh6+.',
         'Qc1|<b>Black:</b> Interesting. But his queen is on a file my rook can use. After 15…Rc8 16.Bxf8 I have a little tactic.',
-        'Rc8','Bxf8','Nd4|<b>White:</b> When a guy plays well, he plays well. He didn’t let me achieve any of my goals.',
+        'Rc8','Bxf8','Nd4|The little tactic: the c8-rook hits the queen, and …Nxe2+ comes with check. Black wins his piece back before White can give a check on h6.<br><b>White:</b> When a guy plays well, he plays well. He didn’t let me achieve any of my goals.',
         'Qd1',
         'Nxe2+','Qxe2','Kxf8','Rac1',
         'Kg7|<b>White:</b> I have nothing. Time to tighten up and draw.<br>The game was drawn in 43 moves.' ] } ] },
@@ -642,11 +660,26 @@ export default bookChapter({
         { name: 'Game: 1…Qxh2', moves: ['Qxh2|Discouraged, Black collapses at once.','Qf6|1–0. Black had no wish to see 2…Be5 3.Bxg7+ or 2…Qxh6 3.d6.'] },
         { name: '2…Be5', moves: ['Qxh2','Qf6','Be5','Bxg7+'] },
         { name: '2…Qxh6', moves: ['Qxh2','Qf6','Qxh6','d6|The a2–g8 diagonal opens for the c4-bishop.'] },
-        { name: '1…Qb6', moves: ['Qb6','d6','Qxd6|(2…Bxd6 3.Qf6)','Bf4'] },
+        { name: '1…Qb6', moves: ['Qb6','d6','Qxd6|(2…Bxd6 3.Qf6)','Bf4|The ideal move at last. (2.Rxe4 Kg8 3.d6 Qxd6 4.Bf4 wins too.)'] },
         { name: '1…Kg8', moves: ['Kg8','Bf4','Qd7','Bxc7','Qxc7','Rxg6|Pretty grim for Black.'] } ] },
     { t: 'read', fen: D.d19, pre: ['Rg4','Qxh2','Qf6'], title: '“I want to do it and I will find a way!”',
       body: `<p>Nisipeanu knew Bf4 was ideal but not yet possible. Instead of saying “I can’t”, he found a way to make it a reality.</p>
-<p>You now know what an imbalance is, and that imbalances can show you what’s going on in most positions. Each imbalance gets its own deep dive in the chapters ahead. Ready to test yourself?</p>` }
+<p>You now know what an imbalance is, and that imbalances can show you what’s going on in most positions. The book goes on to give each one its own deep dive, and the next two chapters here follow it into the minor pieces.</p>` },
+    { t: 'read', fen: D.start, title: 'Ten questions for your own games',
+      body: `<p>No crude threats against you? Then run down the list, for both sides:</p>
+<ol>
+<li><b>Minor pieces:</b> whose are better? Can I swap my worst for his best?</li>
+<li><b>Pawns:</b> which one is weak, and which one can run?</li>
+<li><b>Space:</b> more? Keep pieces on and break in. Less? Trade.</li>
+<li><b>Material:</b> can I take something safely?</li>
+<li><b>Files:</b> who owns the open one, and who can contest it?</li>
+<li><b>Holes:</b> which square can no pawn guard? What’s my route to it?</li>
+<li><b>Development:</b> ahead? Open lines. Behind? Keep them closed.</li>
+<li><b>Initiative:</b> does my move make a threat of its own?</li>
+<li><b>Kings:</b> is one still in the center?</li>
+<li><b>Statics or dynamics:</b> will my plus last? If not, use it now.</li>
+</ol>
+<p>To practice, pick three positions from your last game and say out loud what each side has. Where you get stuck is the lesson to reread. Ready to test yourself?</p>` }
   ]},
   ],
 
@@ -654,28 +687,38 @@ export default bookChapter({
     { t: 'choice', ref: 'intro', fen: D.d2, q: 'An imbalance is…',
       opts: [ { x: 'any significant difference between the two positions', ok: true }, { x: 'a material advantage of at least a pawn' }, { x: 'a tactical threat you haven’t parried' }, { x: 'an engine evaluation above +1.00' } ] },
     { t: 'choice', ref: 'open-file', fen: D.d7, q: 'Which imbalance is the heart of this position (White to move)?',
-      opts: [ { x: 'Control of a key file', ok: true }, { x: 'Material' }, { x: 'Lead in development' }, { x: 'King safety' } ] },
+      opts: [ { x: 'Control of a key file', ok: true }, { x: 'Material' }, { x: 'Lead in development' }, { x: 'King safety' } ],
+      after: { text: 'White’s doubled rooks own the only open file on the board.' } },
     { t: 'move', ref: 'planning', fen: D.d15, q: 'White owns the kingside dark squares. Find the winning move.',
       seq: [ { ok: ['Kf4'], wrong: { Ng5: { fb: '1…Qxg2+.', line: ['Ng5','Qxg2+'] }, Rf4: { fb: '1…Qxd7.', line: ['Rf4','Qxd7'] } } } ] },
     { t: 'choice', ref: 'statics-dynamics', fen: D.d12, q: 'Which of these is a dynamic (short-term) plus?',
-      opts: [ { x: 'A lead in development', ok: true }, { x: 'An extra pawn' }, { x: 'A weak enemy pawn' }, { x: 'A knight on a permanent hole' } ] },
+      opts: [ { x: 'A lead in development', ok: true }, { x: 'An extra pawn' }, { x: 'A weak enemy pawn' }, { x: 'A knight on a permanent hole' } ],
+      after: { text: 'The other side catches up in development sooner or later. The other three can last into the endgame.' } },
     { t: 'square', ref: 'weak-square', fen: D.d8, q: 'Click the best square for White’s knight.', ok: ['e6'], near: { d5: 'Good, but there’s a better one.' } },
     { t: 'move', ref: 'talk-to-the-board', fen: D.d19, q: 'Bf4 would be ideal but hangs. Find the move that makes it possible.',
       seq: [ { ok: ['Rg4'], wrong: { Bf4: { fb: '1…Qxf4 2.Qh8+ Ke7 3.Qxg7 Qxf2+.', line: ['Bf4','Qxf4','Qh8+','Ke7','Qxg7','Qxf2+'] } } } ] },
     { t: 'choice', ref: 'intro', fen: D.start, q: 'You should base your moves and plans on…',
       opts: [ { x: 'the imbalance-oriented facts in the position', ok: true }, { x: 'your mood and taste' }, { x: 'whatever avoids scary complications' }, { x: 'the engine’s number' } ] },
     { t: 'choice', ref: 'space', fen: D.d5, q: 'Which imbalance is the heart of this position (White to move)?',
-      opts: [ { x: 'Space', ok: true }, { x: 'Material' }, { x: 'Lead in development' }, { x: 'King safety' } ] },
+      opts: [ { x: 'Space', ok: true }, { x: 'Material' }, { x: 'Lead in development' }, { x: 'King safety' } ],
+      after: { text: 'White has more room in virtually every sector, and Black’s pieces are packed into a tight little box.' } },
     { t: 'move', ref: 'material', fen: D.d6, q: 'Embrace your inner greed. White to move.', seq: [ { ok: ['Bxb7'] } ] },
     { t: 'choice', ref: 'talk-to-the-board', fen: D.start, q: 'The “Armageddon Discourse” is…',
       opts: [ { x: 'a quick check for crude threats and basic tactics before deeper thought', ok: true }, { x: 'a full calculation of every forcing line before you choose a move' }, { x: 'the step where you list the imbalances for both sides' }, { x: 'asking the board which moves take advantage of the imbalances' } ] },
     { t: 'move', ref: 'open-file', fen: D.d7, q: 'Black wants …Rde8. Claim the e-file for good.', seq: [ { ok: ['Bc6'] } ] },
     { t: 'choice', ref: 'initiative', fen: D.d10, orient: 'b', q: 'Silman’s other name for the initiative is…',
-      opts: [ { x: 'Pushing Your Own Agenda', ok: true }, { x: 'Imbalance Consciousness' }, { x: 'The Armageddon Discourse' }, { x: 'Statics' } ] },
+      opts: [ { x: 'Pushing Your Own Agenda', ok: true }, { x: 'Imbalance Consciousness' }, { x: 'The Armageddon Discourse' }, { x: 'The Philosophy of Greed' } ] },
     { t: 'choice', ref: 'king-safety', fen: D.d11, q: 'Which imbalance should White exploit right now?',
-      opts: [ { x: 'King safety', ok: true }, { x: 'Space' }, { x: 'Control of a key file' }, { x: 'Material' } ] },
+      opts: [ { x: 'King safety', ok: true }, { x: 'Space' }, { x: 'Control of a key file' }, { x: 'Material' } ],
+      after: { text: 'Black’s king is still in the center. White has to strike before it castles.' } },
     { t: 'move', ref: 'planning', fen: D.d13, q: 'Trade White’s worst piece for one of Black’s best.', seq: [ { ok: ['Ba3'] } ] },
     { t: 'choice', ref: 'pawn-structure', fen: D.d3, q: 'Black has two passed pawns to White’s one. Why is White winning?',
       opts: [ { x: 'White’s passer is further advanced and all his pieces support it', ok: true }, { x: 'White has more material' }, { x: 'Black’s passed pawns are both blockaded' }, { x: 'White controls the only open file' } ] },
+    { t: 'move', ref: 'development', fen: D.d9, orient: 'b', q: 'White has just pushed his pawn to e5, and Black is behind in development. Find the reply that keeps the position closed.',
+      seq: [ { ok: ['Ng4'], wrong: { dxe5: { fb: 'It opens the d-file: the queens come off with check, and Black’s king is caught in the center.', line: ['dxe5','Qxd8+'] }, Nxe5: { fb: 'It opens the center and loses the queen: 7…Nxe5 8.Nxe5 dxe5 9.Bxf7+.', line: ['Nxe5','Nxe5','dxe5','Bxf7+'] } } } ] },
+    { t: 'move', ref: 'minor-piece', fen: D.d1, q: 'White’s bishop is the better minor piece. Start building a queen and bishop battery against g7, with the queen in front.', seq: [ { ok: ['Bc3'] } ] },
+    { t: 'choice', ref: 'three-thinkers', fen: D.d16, orient: 'b', q: 'Black gave up a pawn for these three pluses. Which one will fade if he plays slowly?',
+      opts: [ { x: 'His lead in development', ok: true }, { x: 'His control of the hole on d4' }, { x: 'His pressure on the d2-pawn' } ],
+      after: { text: 'A lead in development is dynamic: use it or lose it. The hole and the backward pawn are static, so they’ll still be there later.' } },
   ]},
 })

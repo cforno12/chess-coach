@@ -15,7 +15,7 @@ An interactive chess course that runs entirely in the browser. You learn by movi
 ## Where the content comes from
 
 - **Chapters 0 to 15** follow the table of contents of Levy Rozman's *How to Win at Chess*. Their text, positions and exercises were written for this app and contain no text or diagrams from the book.
-- **Chapters 16 to 18** are study notes on Jeremy Silman's *How to Reassess Your Chess* (4th edition, pp. 3–76), copied from [reassess-chess](https://github.com/cforno12/reassess-chess). Positions and moves are the book's; explanations are paraphrased, with only short quotes. The Bishops and Knights tests are Silman's too. The wording of wrong options, the comments on near misses, the messages after a test and the fifteen questions of the Imbalances test are not from the book. Use these chapters alongside the book, not instead of it.
+- **Chapters 16 to 18** are study notes on Jeremy Silman's *How to Reassess Your Chess* (4th edition, pp. 3–76), copied from [reassess-chess](https://github.com/cforno12/reassess-chess). Positions and moves are the book's; explanations are paraphrased, with only short quotes. The Bishops and Knights tests are Silman's too. The wording of wrong options, the comments on near misses, the messages after a test and the eighteen questions of the Imbalances test and the checklist at the end of chapter 16 are not from the book. Use these chapters alongside the book, not instead of it.
 
 The app is not affiliated with the authors or publishers of either book.
 

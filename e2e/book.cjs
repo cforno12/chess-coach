@@ -94,6 +94,7 @@ async function bookTests({ browser, root, key, test, assert, watch, shots }) {
         await go('/lesson/' + lesson.id)
         for (const id of lesson.steps) {
           await onStep(id)
+          assert((await page.locator('.coach-text').evaluate((e) => e.scrollTop)) === 0, `${id} should open at the top, with its question in sight`)
           const a = await answer()
           if (a.type === 'book-line') {
             for (const [tab, last] of a.last.entries()) {
