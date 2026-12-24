@@ -343,11 +343,11 @@ export default bookChapter({
       body: '<p>Bishops of opposite colors are a battle between creatures in different dimensions. They can’t touch each other, can’t defend what the other attacks, and pawns or a king on the other color are out of the ghost-bishop’s reach.</p>',
       q: 'White is two pawns and three pieces up, and his king is better placed. Yet it’s a dead draw. Why?',
       opts: [
-        { x: 'White’s bishops can’t touch a light square, so only his king can attack c6 and g6, and they’re too far apart', ok: true },
+        { x: 'White’s bishops can’t touch a light square, and his king alone can’t fight for both c6 and the g6-pawn', ok: true },
         { x: 'Black’s king and bishop have built an unbreakable blockade on the dark squares', fb: 'Black’s king on c6 and bishop on h5 both stand on light squares. The point is that every White bishop runs on dark ones.' },
-        { x: 'White’s pawns are all blocked, so he can never create a passed pawn', fb: 'White would get a passer with h4–h5 the moment Black’s bishop lost touch with h5. Black just never lets that happen.' },
+        { x: 'White’s pawns are all blocked, so he can never create a passed pawn', fb: 'His c5-pawn is already passed; Black’s king just blocks it on c6. He would get a second passer with h4–h5 the moment Black’s bishop lost touch with h5, but Black never lets that happen.' },
         { x: 'Black is so short of moves that every line ends in stalemate', fb: 'Black always has a pass move: with his king (…Kc6–d7 or d5 and back) or his bishop (…Bh5–d1–h5).' } ],
-      after: { text: 'White’s armada of dark-squared bishops can’t touch a light square to save their lives. Only White’s king can attack c6 and the g6-pawn, and it can’t reach both, so Black always has a pass move with his king or bishop.' } },
+      after: { text: 'White has two targets: the c6-square, where Black’s king blocks the passed c5-pawn, and the pawn on g6. Both are light squares, and White’s armada of dark-squared bishops can’t touch a light square to save their lives. That leaves only his king, and it can’t go after both at once, so Black always has a pass move with his king or bishop.' } },
     { t: 'line', fen: D.d61, title: 'Pass, pass, pass',
       lines: [
         { name: 'Main line', moves: [
