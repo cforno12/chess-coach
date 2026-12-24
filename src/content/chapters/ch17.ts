@@ -3,8 +3,9 @@ import { bookChapter } from '../book/chapter'
 /* "How to Reassess Your Chess", Part Two, chapter "Bishops / Speed Demons of the Diagonals" (pp. 54–76), with its tests
    (answers pp. 443–455).
    Positions and moves come from the book's diagrams; the explanations are paraphrased study notes. The content is that
-   of chapters/part2.js in cforno12/reassess-chess, so a correction belongs in both places. Only one phrase differs:
-   the text for a passed test no longer names the next chapter of the book. */
+   of chapters/part2.js in cforno12/reassess-chess, so a correction belongs in both places. Two things differ: the text
+   for a passed test no longer names the next chapter of the book, and the catapult (1.Qe4 in diagram 51) is explained
+   once the move is found, not in the question, the title or the card before it. */
 
 const D = {
   d48: 'r1bq1rk1/pp1nbppp/2pp1n2/4p3/P1BPP3/2N2N2/1PP2PPP/R1BQR1K1 b - - 0 1',
@@ -112,16 +113,16 @@ export default bookChapter({
           'Bb3|White is winning.' ] },
         { name: '2…Nxd6', moves: ['Rad8', 'cxd6', 'Nxd6', 'Qd4', 'a6', 'Bc4+', 'Nxc4', 'Qxd8', 'Rxd8', 'Rxd8+', 'Kf7', 'R1d7|Game over.'] } ] },
     { t: 'move', fen: D.d50, title: 'Ruler of the b1–h7 diagonal',
-      body: '<p>Two more things an active bishop does: it stops enemy passed pawns from a distance, and it can serve as a “catapult” for its queen. First, a highly exaggerated position.</p>',
+      body: '<p>An active bishop can do two more things for you. Here’s the first, in a highly exaggerated position.</p>',
       q: 'White to move and win.',
       seq: [ { ok: ['d6'], hints: ['Black’s passed pawns all have to cross the b1–h7 diagonal.', 'Run with your own passed pawn.'] } ],
       after: { marks: { b1: 'g', c2: 'g', d3: 'g', d8: 'y' },
-        text: 'The bishop stamps the whole b1–h7 diagonal with its authority: nothing may safely step there. Meanwhile White’s lone pawn waltzes to d8 and makes a new queen.' } },
-    { t: 'move', fen: D.d51, title: 'The catapult',
-      q: 'White to move. Use the light-squared bishop to throw your queen deep into Black’s position.',
-      seq: [ { ok: ['Qe4'], hints: ['Line the queen up behind the bishop.', 'Aim at h7.'] } ],
+        text: 'An active bishop stops enemy passed pawns from a distance. This one stamps the whole b1–h7 diagonal with its authority: nothing may safely step there. Meanwhile White’s lone pawn waltzes to d8 and makes a new queen.' } },
+    { t: 'move', fen: D.d51, title: 'A more everyday position',
+      q: 'White to move. Find the strongest move.',
+      seq: [ { ok: ['Qe4'], hints: ['Aim at h7.', 'Line the queen up behind the bishop.'] } ],
       after: { arrows: [['e4','h7','g']],
-        text: '1.Qe4! A common but important idea. The queen uses its bishop as a catapult (usually called a battery, a term Silman avoids because it reminds him of a marital debacle) to land deep and decisively on h7. It’s also known as “riding the Bishop’s vapors.”' } },
+        text: '1.Qe4! A common but important idea, and the second thing an active bishop can do for you: the queen uses it as a catapult (usually called a battery, a term Silman avoids because it reminds him of a marital debacle) to land deep and decisively on h7. It’s also known as “riding the Bishop’s vapors.”' } },
     { t: 'line', fen: D.d51, pre: ['Qe4'], title: 'Riding the vapors',
       lines: [
         { name: '1…f5', moves: [
